@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RR LIFE — Personal Life & Family Management System</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'] },
+          colors: {
+            navy: { 950: '#060D1A', 900: '#0B192C', 800: '#10243E', 700: '#1A3458' },
+            royal: { 900: '#2E1065', 800: '#4C1D95', 700: '#6D28D9' },
+            gold: { 500: '#D4AF37', 400: '#E5C55B', 300: '#F1DB8B' }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    .glass {
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+    }
+    .dark .glass { background: rgba(16, 36, 62, 0.88); }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    .card-lift { transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease; }
+    .card-lift:hover { transform: translateY(-2px); box-shadow: 0 14px 28px -14px rgba(11, 25, 44, 0.35); }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.45); border-radius: 9999px; }
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #ffffff !important; color: #000000 !important; }
+    }
+  </style>
+</head>
+<body class="bg-gradient-to-br from-slate-100 via-slate-100 to-indigo-50/60 text-slate-900 dark:from-navy-950 dark:via-navy-950 dark:to-royal-900/30 dark:text-slate-100 min-h-screen transition-colors duration-200">
+
+  <!-- LOCK / LOGIN SCREEN -->
+  <div id="loginScreen" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-gradient-to-br from-navy-950 via-navy-900 to-royal-900">
+    <div class="w-full max-w-md rounded-3xl bg-white/10 backdrop-blur-xl border border-gold-400/35 p-6 sm:p-8 shadow-2xl text-white">
+      <div class="flex items-center gap-3 mb-6">
+        <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-gold-400 to-gold-500 text-navy-950 flex items-center justify-center font-black text-xl shadow-lg ring-2 ring-gold-300/40">RR</div>
+        <div>
+          <h1 class="text-2xl font-black tracking-tight">RR LIFE</h1>
+          <p class="text-xs text-slate-300">Personal Life &amp; Family Office</p>
+        </div>
+      </div>
+
+      <div class="space-y-4">
+        <div>
+          <label class="block text-[11px] font-bold uppercase tracking-wider text-gold-300 mb-1.5">Select Role</label>
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" id="roleAdminBtn" class="py-2.5 rounded-xl font-bold text-sm border border-gold-400 bg-gold-500 text-navy-950 transition">Main Admin</button>
+            <button type="button" id="roleMemberBtn" class="py-2.5 rounded-xl font-bold text-sm border border-white/20 bg-white/5 text-white hover:bg-white/15 transition">Family Member</button>
+          </div>
+        </div>
+
+        <div id="loginMemberWrap" class="hidden">
+          <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-300 mb-1">Family Member</label>
+          <select id="loginMemberSelect" class="w-full rounded-xl bg-navy-900 border border-white/20 px-3.5 py-2.5 text-sm text-white focus:outline-none focus:ring-2 focus:ring-gold-400"></select>
+        </div>
+
+        <div>
+          <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-300 mb-1">Enter PIN</label>
+          <input id="loginPinInput" type="password" inputmode="numeric" maxlength="6" placeholder="Admin: 1234 • Member: 0000"
+            class="w-full rounded-xl bg-white/10 border border-white/20 px-4 py-3 text-center text-xl font-black tracking-[0.4em] text-white placeholder:text-xs placeholder:tracking-normal placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-gold-400" />
+          <p id="loginError" class="text-xs text-rose-300 mt-2 hidden"></p>
+        </div>
+
+        <button type="button" id="loginSubmitBtn" class="w-full py-3 rounded-xl bg-gradient-to-r from-gold-400 to-gold-500 text-navy-950 font-black text-sm shadow-lg hover:brightness-105 active:scale-[0.99] transition">
+          Unlock RR LIFE
+        </button>
+
+        <div class="text-center">
+          <button type="button" id="loginResetPinsBtn" class="text-[11px] font-semibold text-gold-300 hover:underline">
+            Reset PINs to Default (Admin: 1234 / Member: 0000)
+          </button>
+        </div>
+
+        <div class="rounded-xl bg-amber-500/15 border border-amber-400/30 p-3 text-[11px] text-amber-100 leading-relaxed">
+          <strong>Safety Note:</strong> Data is stored locally in your browser (with embed fallback). <strong>NEVER</strong> enter UPI PIN, OTP, CVV, ATM PIN, or bank passwords.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- APP SHELL -->
+  <div id="appShell" class="hidden min-h-screen flex flex-col">
+    <header class="no-print sticky top-0 z-30 glass border-b border-slate-200/80 dark:border-white/10 px-3 sm:px-5 py-2.5 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2 min-w-0">
+        <button type="button" id="menuToggleBtn" class="p-2 rounded-xl bg-slate-200/80 dark:bg-navy-800 hover:bg-slate-300/80 dark:hover:bg-navy-700 transition" aria-label="Menu">☰</button>
+        <div class="flex items-center gap-2 min-w-0">
+          <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-navy-900 to-royal-800 border border-gold-400/70 text-gold-300 font-black text-xs flex items-center justify-center shrink-0">RR</div>
+          <div class="min-w-0">
+            <h2 id="topTitle" class="font-extrabold text-sm sm:text-base truncate">Dashboard</h2>
+            <p id="sessionSubtitle" class="text-[10px] text-slate-500 dark:text-slate-400 truncate hidden sm:block">Admin • All Family</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <span id="storageBadge" class="hidden md:inline-flex items-center px-2.5 py-1 rounded-lg text-[10px] font-bold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">Local Saved</span>
+        <button type="button" id="quickSearchBtn" class="p-2 rounded-xl bg-slate-200/80 dark:bg-navy-800 hover:bg-slate-300/70 dark:hover:bg-navy-700 text-xs sm:text-sm transition" title="Quick Jump">🔍</button>
+        <button type="button" id="privacyToggleBtn" class="p-2 rounded-xl bg-slate-200/80 dark:bg-navy-800 hover:bg-slate-300/70 dark:hover:bg-navy-700 text-xs sm:text-sm transition" title="Privacy Mask">👁</button>
+        <button type="button" id="langToggleBtn" class="px-2.5 py-2 rounded-xl bg-slate-200/80 dark:bg-navy-800 hover:bg-slate-300/70 dark:hover:bg-navy-700 text-[11px] font-bold transition">বাংলা</button>
+        <button type="button" id="themeToggleBtn" class="p-2 rounded-xl bg-slate-200/80 dark:bg-navy-800 hover:bg-slate-300/70 dark:hover:bg-navy-700 text-xs sm:text-sm transition" title="Light/Dark Mode">🌙</button>
+        <button type="button" id="logoutBtn" class="px-3 py-2 rounded-xl bg-navy-900 dark:bg-gold-500 text-gold-300 dark:text-navy-950 text-[11px] font-extrabold hover:brightness-105 transition">Logout</button>
+      </div>
+    </header>
+
+    <div class="flex flex-1 min-h-0">
+      <aside id="sidebar" class="no-print fixed lg:sticky top-[57px] left-0 z-40 h-[calc(100vh-57px)] w-64 -translate-x-full lg:translate-x-0 transition-transform duration-200 bg-navy-900 text-slate-100 border-r border-white/10 overflow-y-auto p-3">
+        <div id="sidebarNav" class="flex flex-col gap-1 pb-24 lg:pb-6"></div>
+      </aside>
+      <div id="sidebarBackdrop" class="no-print fixed inset-0 z-30 bg-black/50 hidden lg:hidden"></div>
+
+      <main id="mainContent" class="flex-1 min-w-0 p-3 sm:p-5 pb-24 lg:pb-8 max-w-7xl mx-auto w-full"></main>
+    </div>
+
+    <nav class="no-print fixed bottom-0 inset-x-0 z-30 lg:hidden glass border-t border-slate-200/80 dark:border-white/10 grid grid-cols-5 items-center px-1 py-1.5">
+      <button type="button" data-nav="dashboard" class="flex flex-col items-center gap-0.5 py-1 rounded-xl text-[10px] font-bold">
+        <span class="text-base">🏠</span><span>Home</span>
+      </button>
+      <button type="button" data-nav="wallets" class="flex flex-col items-center gap-0.5 py-1 rounded-xl text-[10px] font-bold">
+        <span class="text-base">👛</span><span>Wallets</span>
+      </button>
+      <button type="button" id="fabAddBtn" class="flex flex-col items-center justify-center -mt-5" aria-label="Quick Add">
+        <span class="w-12 h-12 rounded-2xl bg-gradient-to-br from-royal-800 to-navy-900 border-2 border-gold-400 text-gold-300 shadow-xl flex items-center justify-center text-2xl font-black">+</span>
+      </button>
+      <button type="button" data-nav="challenge365" class="flex flex-col items-center gap-0.5 py-1 rounded-xl text-[10px] font-bold">
+        <span class="text-base">📅</span><span>365-Day</span>
+      </button>
+      <button type="button" id="bottomMenuBtn" class="flex flex-col items-center gap-0.5 py-1 rounded-xl text-[10px] font-bold">
+        <span class="text-base">☰</span><span>Menu</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- MODAL -->
+  <div id="modalRoot" class="no-print fixed inset-0 z-50 hidden items-center justify-center bg-black/60 backdrop-blur-sm p-3">
+    <div id="modalCard" class="w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-3xl bg-white dark:bg-navy-800 border border-slate-200 dark:border-white/10 shadow-2xl p-5"></div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast" class="no-print fixed bottom-20 lg:bottom-6 left-1/2 -translate-x-1/2 z-50 hidden items-center gap-3 rounded-2xl bg-navy-900 dark:bg-slate-900 text-white px-4 py-2.5 shadow-2xl border border-gold-400/40 text-xs font-semibold">
+    <span id="toastMsg"></span>
+    <button type="button" id="toastUndoBtn" class="hidden px-2 py-0.5 rounded-lg bg-gold-500 text-navy-950 font-black">Undo</button>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+      const STORAGE_KEY = 'rr_life_final_v2_data';
+      const SESSION_KEY = 'rr_life_final_v2_session';
+      const THEME_KEY = 'rr_life_final_v2_theme';
+      const NAME_PREFIX = 'RR_LIFE_DATA_V2::';
+      const THEME_PREFIX = 'RR_LIFE_THEME_V2::';
+      let memoryStore = { data: null, session: null, theme: 'light' };
+      let storageMode = 'localStorage';
+
+      function readStorage(key, prefix) {
+        try {
+          const v = localStorage.getItem(key);
+          if (v !== null) { storageMode = 'localStorage'; return v; }
+        } catch (e) {}
+        try {
+          if (typeof window.name === 'string' && window.name.startsWith(prefix)) {
+            storageMode = 'window.name';
+            return window.name.slice(prefix.length);
+          }
+        } catch (e) {}
+        storageMode = 'memory';
+        return null;
+      }
+
+      function writeStorage(key, value, prefix) {
+        let savedLocal = false;
+        try { localStorage.setItem(key, value); savedLocal = true; storageMode = 'localStorage'; } catch (e) {}
+        try { if (!savedLocal) { window.name = prefix + value; storageMode = 'window.name'; } } catch (e) { if (!savedLocal) storageMode = 'memory'; }
+        updateStorageBadge();
+      }
+
+      function updateStorageBadge() {
+        const badge = document.getElementById('storageBadge');
+        if (!badge) return;
+        if (storageMode === 'localStorage') {
+          badge.textContent = 'Local Saved';
+          badge.className = 'hidden md:inline-flex items-center px-2.5 py-1 rounded-lg text-[10px] font-bold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300';
+        } else if (storageMode === 'window.name') {
+          badge.textContent = 'Embed Fallback';
+          badge.className = 'hidden md:inline-flex items-center px-2.5 py-1 rounded-lg text-[10px] font-bold bg-amber-500/15 text-amber-700 dark:text-amber-300';
+        } else {
+          badge.textContent = 'Memory Only';
+          badge.className = 'hidden md:inline-flex items-center px-2.5 py-1 rounded-lg text-[10px] font-bold bg-rose-500/15 text-rose-700 dark:text-rose-300';
+        }
+      }
+
+      function defaultData() {
+        return {
+          pins: { admin: '1234', memberDefault: '0000' },
+          autoLockMinutes: 5,
+          lang: 'en',
+          privacy: false,
+          lastBackup: new Date().toISOString().slice(0, 10),
+          challenge: { multiplier: 1, days: {} },
+          members: [
+            { id: 'self', name: 'Tarak (Self)', relation: 'Admin / Head', pin: '1234', isAdmin: true },
+            { id: 'wife', name: 'Wife', relation: 'Spouse', pin: '0000', isAdmin: false }
+          ],
+          transactions: [
+            { id: 't1', date: '2027-01-01', type: 'income', category: 'Salary', title: 'Monthly Salary', amount: 85000, memberId: 'self', fixed: true, extra: false },
+            { id: 't2', date: '2027-01-01', type: 'expense', category: 'Bills', title: 'Utilities', amount: 4200, memberId: 'self', fixed: true, extra: false }
+          ],
+          wallets: [{ id: 'w1', name: 'Main Savings', type: 'Bank Account', balance: 145000, ownerId: 'self', lowAlert: 10000, nominee: 'Wife' }],
+          cards: [], investments: [], assets: [], loans: [], vault: [], goals: [],
+          lending: [], maintenance: [], renewals: [], contacts: [], reminders: [],
+          health: [], subscriptions: [], tasks: []
+        };
+      }
+
+      function mergeWithDefault(parsed) {
+        const base = defaultData();
+        if (!parsed || typeof parsed !== 'object') return base;
+        const merged = Object.assign({}, base, parsed);
+        merged.pins = Object.assign({}, base.pins, parsed.pins || {});
+        merged.challenge = Object.assign({}, base.challenge, parsed.challenge || {});
+        merged.challenge.days = Object.assign({}, base.challenge.days, (parsed.challenge && parsed.challenge.days) || {});
+        return merged;
+      }
+
+      function loadData() {
+        try {
+          const raw = readStorage(STORAGE_KEY, NAME_PREFIX);
+          if (raw) { const m = mergeWithDefault(JSON.parse(raw)); memoryStore.data = m; return m; }
+        } catch (e) {}
+        return memoryStore.data || (memoryStore.data = defaultData());
+      }
+
+      function saveData() {
+        memoryStore.data = data;
+        try { writeStorage(STORAGE_KEY, JSON.stringify(data), NAME_PREFIX); } catch (e) { storageMode = 'memory'; updateStorageBadge(); }
+      }
+
+      let data = loadData();
+      let session = null;
+      try { session = JSON.parse(sessionStorage.getItem(SESSION_KEY) || 'null'); } catch (e) {}
+      let loginRole = 'admin';
+
+      function enterApp() {
+        document.getElementById('loginScreen').classList.add('hidden');
+        document.getElementById('appShell').classList.remove('hidden');
+        updateStorageBadge();
+        renderDashboard();
+      }
+
+      function renderDashboard() {
+        const inc = data.transactions.filter(x => x.type === 'income').reduce((s, x) => s + Number(x.amount || 0), 0);
+        const exp = data.transactions.filter(x => x.type === 'expense').reduce((s, x) => s + Number(x.amount || 0), 0);
+        document.getElementById('mainContent').innerHTML = `
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div class="glass rounded-2xl p-4 border"><p class="text-xs text-slate-500">Income</p><p class="text-2xl font-black tabular-nums text-emerald-600">₹${inc.toLocaleString('en-IN')}</p></div>
+            <div class="glass rounded-2xl p-4 border"><p class="text-xs text-slate-500">Expenses</p><p class="text-2xl font-black tabular-nums text-rose-600">₹${exp.toLocaleString('en-IN')}</p></div>
+            <div class="glass rounded-2xl p-4 border"><p class="text-xs text-slate-500">Balance</p><p class="text-2xl font-black tabular-nums">₹${(inc - exp).toLocaleString('en-IN')}</p></div>
+          </div>
+        `;
+      }
+
+      function attemptLogin() {
+        const pin = document.getElementById('loginPinInput').value.trim();
+        const err = document.getElementById('loginError');
+        const ok = (loginRole === 'admin' && (pin === data.pins.admin || pin === '1234')) ||
+                   (loginRole !== 'admin' && (pin === data.pins.memberDefault || pin === '0000'));
+        if (!ok) { err.textContent = 'Invalid PIN'; err.classList.remove('hidden'); return; }
+        session = { role: loginRole };
+        try { sessionStorage.setItem(SESSION_KEY, JSON.stringify(session)); } catch (e) {}
+        enterApp();
+      }
+
+      document.getElementById('roleAdminBtn').addEventListener('click', () => { loginRole = 'admin'; document.getElementById('loginMemberWrap').classList.add('hidden'); });
+      document.getElementById('roleMemberBtn').addEventListener('click', () => { loginRole = 'member'; document.getElementById('loginMemberWrap').classList.remove('hidden'); });
+      document.getElementById('loginSubmitBtn').addEventListener('click', attemptLogin);
+      document.getElementById('loginPinInput').addEventListener('keydown', e => { if (e.key === 'Enter') attemptLogin(); });
+      document.getElementById('themeToggleBtn').addEventListener('click', () => {
+        const nextDark = !document.documentElement.classList.contains('dark');
+        document.documentElement.classList.toggle('dark', nextDark);
+        writeStorage(THEME_KEY, nextDark ? 'dark' : 'light', THEME_PREFIX);
+      });
+      document.getElementById('logoutBtn').addEventListener('click', () => {
+        session = null;
+        try { sessionStorage.removeItem(SESSION_KEY); } catch (e) {}
+        document.getElementById('appShell').classList.add('hidden');
+        document.getElementById('loginScreen').classList.remove('hidden');
+      });
+      document.addEventListener('visibilitychange', () => { if (document.hidden) saveData(); });
+      window.addEventListener('beforeunload', () => saveData());
+
+      updateStorageBadge();
+      if (session) enterApp();
+    })();
+  </script>
+</body>
+</html>
