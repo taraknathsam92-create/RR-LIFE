@@ -1,0 +1,1675 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RR LIFE — Personal Life & Family Management System</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'] },
+          colors: {
+            navy: { 950: '#060D1A', 900: '#0B192C', 800: '#10243E', 700: '#1A3458' },
+            royal: { 900: '#2E1065', 800: '#4C1D95', 700: '#6D28D9' },
+            gold: { 500: '#D4AF37', 400: '#E5C55B', 300: '#F1DB8B' }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    .glass {
+      background: rgba(255, 255, 255, 0.9);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+    }
+    .dark .glass { background: rgba(16, 36, 62, 0.85); }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #ffffff !important; color: #000000 !important; }
+    }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-900 dark:bg-navy-950 dark:text-slate-100 min-h-screen transition-colors duration-200">
+
+  <!-- LOCK / LOGIN SCREEN -->
+  <div id="loginScreen" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-gradient-to-br from-navy-950 via-navy-900 to-royal-900">
+    <div class="w-full max-w-md rounded-3xl bg-white/10 backdrop-blur-xl border border-gold-400/30 p-6 sm:p-8 shadow-2xl text-white">
+      <div class="flex items-center gap-3 mb-6">
+        <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-gold-400 to-gold-500 text-navy-950 flex items-center justify-center font-black text-xl shadow-lg">RR</div>
+        <div>
+          <h1 class="text-2xl font-black tracking-tight">RR LIFE</h1>
+          <p class="text-xs text-slate-300">Personal Life &amp; Family Office</p>
+        </div>
+      </div>
+
+      <div class="space-y-4">
+        <div>
+          <label class="block text-[11px] font-bold uppercase tracking-wider text-gold-300 mb-1.5">Select Role</label>
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" id="roleAdminBtn" class="py-2.5 rounded-xl font-bold text-sm border border-gold-400 bg-gold-500 text-navy-950 transition">Main Admin</button>
+            <button type="button" id="roleMemberBtn" class="py-2.5 rounded-xl font-bold text-sm border border-white/20 bg-white/5 text-white hover:bg-white/15 transition">Family Member</button>
+          </div>
+        </div>
+
+        <div id="loginMemberWrap" class="hidden">
+          <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-300 mb-1">Family Member</label>
+          <select id="loginMemberSelect" class="w-full rounded-xl bg-navy-900 border border-white/20 px-3.5 py-2.5 text-sm text-white focus:outline-none focus:ring-2 focus:ring-gold-400"></select>
+        </div>
+
+        <div>
+          <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-300 mb-1">Enter PIN</label>
+          <input id="loginPinInput" type="password" inputmode="numeric" maxlength="6" placeholder="Admin: 1234 • Member: 0000"
+            class="w-full rounded-xl bg-white/10 border border-white/20 px-4 py-3 text-center text-xl font-black tracking-[0.4em] text-white placeholder:text-xs placeholder:tracking-normal placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-gold-400" />
+          <p id="loginError" class="text-xs text-rose-300 mt-2 hidden"></p>
+        </div>
+
+        <button type="button" id="loginSubmitBtn" class="w-full py-3 rounded-xl bg-gradient-to-r from-gold-400 to-gold-500 text-navy-950 font-black text-sm shadow-lg hover:brightness-105 active:scale-[0.99] transition">
+          Unlock RR LIFE
+        </button>
+
+        <div class="text-center">
+          <button type="button" id="loginResetPinsBtn" class="text-[11px] font-semibold text-gold-300 hover:underline">
+            Reset PINs to Default (Admin: 1234 / Member: 0000)
+          </button>
+        </div>
+
+        <div class="rounded-xl bg-amber-500/15 border border-amber-400/30 p-3 text-[11px] text-amber-100 leading-relaxed">
+          <strong>Safety Note:</strong> Data is stored locally in your browser. <strong>NEVER</strong> enter UPI PIN, OTP, CVV, ATM PIN, or bank passwords.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- APP SHELL -->
+  <div id="appShell" class="hidden min-h-screen flex flex-col">
+    <!-- Top Bar -->
+    <header class="no-print sticky top-0 z-30 glass border-b border-slate-200/80 dark:border-white/10 px-3 sm:px-5 py-2.5 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2 min-w-0">
+        <button type="button" id="menuToggleBtn" class="p-2 rounded-xl bg-slate-200/80 dark:bg-navy-800 hover:bg-slate-300/80 dark:hover:bg-navy-700 transition" aria-label="Menu">☰</button>
+        <div class="flex items-center gap-2 min-w-0">
+          <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-navy-900 to-royal-800 border border-gold-400/70 text-gold-300 font-black text-xs flex items-center justify-center shrink-0">RR</div>
+          <div class="min-w-0">
+            <h2 id="topTitle" class="font-extrabold text-sm sm:text-base truncate">Dashboard</h2>
+            <p id="sessionSubtitle" class="text-[10px] text-slate-500 dark:text-slate-400 truncate hidden sm:block">Admin • All Family</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <button type="button" id="quickSearchBtn" class="p-2 rounded-xl bg-slate-200/80 dark:bg-navy-800 text-xs sm:text-sm" title="Quick Jump">🔍</button>
+        <button type="button" id="privacyToggleBtn" class="p-2 rounded-xl bg-slate-200/80 dark:bg-navy-800 text-xs sm:text-sm" title="Privacy Mask">👁</button>
+        <button type="button" id="langToggleBtn" class="px-2.5 py-2 rounded-xl bg-slate-200/80 dark:bg-navy-800 text-[11px] font-bold">বাংলা</button>
+        <button type="button" id="themeToggleBtn" class="p-2 rounded-xl bg-slate-200/80 dark:bg-navy-800 text-xs sm:text-sm" title="Light/Dark Mode">🌙</button>
+        <button type="button" id="logoutBtn" class="px-3 py-2 rounded-xl bg-navy-900 dark:bg-gold-500 text-gold-300 dark:text-navy-950 text-[11px] font-extrabold">Logout</button>
+      </div>
+    </header>
+
+    <div class="flex flex-1 min-h-0">
+      <!-- Sidebar -->
+      <aside id="sidebar" class="no-print fixed lg:sticky top-[57px] left-0 z-40 h-[calc(100vh-57px)] w-64 -translate-x-full lg:translate-x-0 transition-transform duration-200 bg-navy-900 text-slate-100 border-r border-white/10 overflow-y-auto p-3">
+        <div id="sidebarNav" class="flex flex-col gap-1 pb-24 lg:pb-6"></div>
+      </aside>
+      <div id="sidebarBackdrop" class="no-print fixed inset-0 z-30 bg-black/50 hidden lg:hidden"></div>
+
+      <!-- Main Workspace -->
+      <main id="mainContent" class="flex-1 min-w-0 p-3 sm:p-5 pb-24 lg:pb-8 max-w-7xl mx-auto w-full"></main>
+    </div>
+
+    <!-- Mobile Bottom Navigation -->
+    <nav class="no-print fixed bottom-0 inset-x-0 z-30 lg:hidden glass border-t border-slate-200/80 dark:border-white/10 grid grid-cols-5 items-center px-1 py-1.5">
+      <button type="button" data-nav="dashboard" class="flex flex-col items-center gap-0.5 py-1 rounded-xl text-[10px] font-bold">
+        <span class="text-base">🏠</span><span>Home</span>
+      </button>
+      <button type="button" data-nav="wallets" class="flex flex-col items-center gap-0.5 py-1 rounded-xl text-[10px] font-bold">
+        <span class="text-base">👛</span><span>Wallets</span>
+      </button>
+      <button type="button" id="fabAddBtn" class="flex flex-col items-center justify-center -mt-5" aria-label="Quick Add">
+        <span class="w-12 h-12 rounded-2xl bg-gradient-to-br from-royal-800 to-navy-900 border-2 border-gold-400 text-gold-300 shadow-xl flex items-center justify-center text-2xl font-black">+</span>
+      </button>
+      <button type="button" data-nav="challenge365" class="flex flex-col items-center gap-0.5 py-1 rounded-xl text-[10px] font-bold">
+        <span class="text-base">📅</span><span>365-Day</span>
+      </button>
+      <button type="button" id="bottomMenuBtn" class="flex flex-col items-center gap-0.5 py-1 rounded-xl text-[10px] font-bold">
+        <span class="text-base">☰</span><span>Menu</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- MODAL -->
+  <div id="modalRoot" class="no-print fixed inset-0 z-50 hidden items-center justify-center bg-black/60 backdrop-blur-sm p-3">
+    <div id="modalCard" class="w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-3xl bg-white dark:bg-navy-800 border border-slate-200 dark:border-white/10 shadow-2xl p-5"></div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast" class="no-print fixed bottom-20 lg:bottom-6 left-1/2 -translate-x-1/2 z-50 hidden items-center gap-3 rounded-2xl bg-navy-900 dark:bg-slate-900 text-white px-4 py-2.5 shadow-2xl border border-gold-400/40 text-xs font-semibold">
+    <span id="toastMsg"></span>
+    <button type="button" id="toastUndoBtn" class="hidden px-2 py-0.5 rounded-lg bg-gold-500 text-navy-950 font-black">Undo</button>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const STORAGE_KEY = 'rr_life_final_v2_data';
+      const SESSION_KEY = 'rr_life_final_v2_session';
+      const THEME_KEY = 'rr_life_final_v2_theme';
+
+      const LABELS = {
+        en: {
+          dashboard: 'Dashboard',
+          challenge365: '365-Day Challenge',
+          money: 'Money & Budget',
+          cards: 'Credit Cards',
+          wallets: 'Smart Wallets',
+          investments: 'Investments & FY Tax',
+          loans: 'Loans & EMI',
+          assets: 'Assets & Property',
+          lending: 'Lending & Borrowing',
+          goals: 'Future Goals',
+          vault: 'Document Vault',
+          family: 'Family & PINs',
+          contacts: 'Emergency Contacts',
+          reminders: 'WhatsApp Reminders',
+          aihelp: 'Smart Help (AI)',
+          maintenance: 'Home Maintenance',
+          renewals: 'Renewals & Deadlines',
+          health: 'Health & Checkups',
+          subscriptions: 'Subscriptions',
+          tasks: 'Life Notes & Tasks',
+          settings: 'Settings & Backup'
+        },
+        bn: {
+          dashboard: 'ড্যাশবোর্ড',
+          challenge365: '৩৬৫-দিন চ্যালেঞ্জ',
+          money: 'আয় ও খরচ',
+          cards: 'ক্রেডিট কার্ড',
+          wallets: 'স্মার্ট ওয়ালেট',
+          investments: 'বিনিয়োগ ও ট্যাক্স',
+          loans: 'লোন ও EMI',
+          assets: 'সম্পদ ও প্রপার্টি',
+          lending: 'দেনা-পাওনা',
+          goals: 'ভবিষ্যৎ লক্ষ্য',
+          vault: 'ডকুমেন্ট ভল্ট',
+          family: 'পরিবার ও PIN',
+          contacts: 'জরুরি কন্টাক্ট',
+          reminders: 'হোয়াটসঅ্যাপ রিমাইন্ডার',
+          aihelp: 'স্মার্ট হেল্প (AI)',
+          maintenance: 'হোম মেইনটেন্যান্স',
+          renewals: 'রিনিউয়াল',
+          health: 'স্বাস্থ্য ও চেকআপ',
+          subscriptions: 'সাবস্ক্রিপশন',
+          tasks: 'নোটস ও কাজ',
+          settings: 'সেটিংস ও ব্যাকআপ'
+        }
+      };
+
+      const NAV_ITEMS = [
+        { id: 'dashboard', icon: '🏠' },
+        { id: 'challenge365', icon: '📅' },
+        { id: 'money', icon: '💸' },
+        { id: 'cards', icon: '💳' },
+        { id: 'wallets', icon: '👛' },
+        { id: 'investments', icon: '📈' },
+        { id: 'loans', icon: '🧮' },
+        { id: 'assets', icon: '🏛️' },
+        { id: 'lending', icon: '🤝' },
+        { id: 'goals', icon: '🎯' },
+        { id: 'vault', icon: '🗂️' },
+        { id: 'family', icon: '👨‍👩‍👧' },
+        { id: 'contacts', icon: '🚑' },
+        { id: 'reminders', icon: '💬' },
+        { id: 'aihelp', icon: '🤖' },
+        { id: 'maintenance', icon: '🛠️' },
+        { id: 'renewals', icon: '🔔' },
+        { id: 'health', icon: '🩺' },
+        { id: 'subscriptions', icon: '🔁' },
+        { id: 'tasks', icon: '📝' },
+        { id: 'settings', icon: '⚙️' }
+      ];
+
+      function defaultData() {
+        const days = {};
+        for (let i = 1; i <= 15; i++) days[i] = 'done';
+        days[16] = 'missed';
+        return {
+          pins: { admin: '1234', memberDefault: '0000' },
+          autoLockMinutes: 5,
+          lang: 'en',
+          privacy: false,
+          lastBackup: new Date().toISOString().slice(0, 10),
+          challenge: { multiplier: 1, days },
+          members: [
+            { id: 'self', name: 'Tarak (Self)', relation: 'Admin / Head', pin: '1234', isAdmin: true },
+            { id: 'wife', name: 'Wife', relation: 'Spouse', pin: '0000', isAdmin: false },
+            { id: 'son', name: 'Son', relation: 'Child', pin: '0000', isAdmin: false },
+            { id: 'parents', name: 'Parents', relation: 'Senior', pin: '0000', isAdmin: false }
+          ],
+          transactions: [
+            { id: 't1', date: '2026-12-01', type: 'income', category: 'Salary', title: 'Monthly Salary', amount: 85000, memberId: 'self', fixed: true, extra: false },
+            { id: 't2', date: '2026-12-04', type: 'income', category: 'Freelance', title: 'Consulting Fee', amount: 15000, memberId: 'wife', fixed: false, extra: false },
+            { id: 't3', date: '2026-12-05', type: 'expense', category: 'Bills', title: 'Broadband & Electricity', amount: 4200, memberId: 'shared', fixed: true, extra: false },
+            { id: 't4', date: '2026-12-08', type: 'expense', category: 'Groceries', title: 'Monthly Ration', amount: 9200, memberId: 'wife', fixed: true, extra: false },
+            { id: 't5', date: '2026-12-10', type: 'expense', category: 'Education', title: 'School Fee', amount: 4500, memberId: 'son', fixed: true, extra: false },
+            { id: 't6', date: '2026-12-14', type: 'expense', category: 'Medical', title: 'Pharmacy Visit', amount: 2400, memberId: 'parents', fixed: false, extra: true }
+          ],
+          wallets: [
+            { id: 'w1', name: 'HDFC Savings', type: 'Bank Account', balance: 145000, ownerId: 'self', lowAlert: 10000, nominee: 'Wife' },
+            { id: 'w2', name: 'SBI Savings', type: 'Bank Account', balance: 62000, ownerId: 'wife', lowAlert: 5000, nominee: 'Tarak (Self)' },
+            { id: 'w3', name: 'Cash at Home', type: 'Cash in Hand', balance: 14000, ownerId: 'wife', lowAlert: 2000, nominee: 'Tarak (Self)' },
+            { id: 'w4', name: 'Amazon Pay', type: 'Wallet', balance: 1850, ownerId: 'self', lowAlert: 500, nominee: '-' },
+            { id: 'w5', name: 'FASTag Wallet', type: 'Wallet', balance: 420, ownerId: 'self', lowAlert: 500, nominee: '-' }
+          ],
+          cards: [
+            { id: 'c1', bank: 'HDFC Regalia', last4: '4821', limit: 250000, used: 42000, dueDay: 18, rewardPoints: 12450, expiry: '2027-03-31' },
+            { id: 'c2', bank: 'Axis Ace', last4: '9104', limit: 120000, used: 28000, dueDay: 25, rewardPoints: 3200, expiry: '2026-12-31' }
+          ],
+          investments: [
+            { id: 'i1', name: 'PPF Account', freq: 'Yearly', term: '15Y Maturity', invested: 65000, current: 185000, tax80: true, nominee: 'Wife', status: 'Active' },
+            { id: 'i2', name: 'Nifty 50 Index SIP', freq: 'Monthly', term: 'Open-ended', invested: 120000, current: 162000, tax80: false, nominee: 'Wife', status: 'Active' },
+            { id: 'i3', name: 'ULIP Wealth Plan', freq: 'Quarterly', term: '7Y Pay / 15Y Maturity', invested: 55000, current: 71000, tax80: true, nominee: 'Son', status: 'Paying' },
+            { id: 'i4', name: 'Health Insurance (80D)', freq: 'Yearly', term: 'Renewable', invested: 22000, current: 22000, tax80: true, nominee: 'Wife', status: 'Active' }
+          ],
+          assets: [
+            { id: 'a1', name: 'Residential Flat', ownerId: 'self', value: 4200000, nominee: 'Wife' },
+            { id: 'a2', name: 'Gold Jewellery', ownerId: 'wife', value: 650000, nominee: 'Son' },
+            { id: 'a3', name: 'Fixed Deposit', ownerId: 'parents', value: 350000, nominee: 'Tarak (Self)' }
+          ],
+          loans: [
+            { id: 'l1', name: 'Home Loan', principal: 1800000, rate: 8.6, emi: 21500, remainingMonths: 118 }
+          ],
+          vault: [
+            { id: 'v1', doc: 'Aadhaar Card', memberId: 'self', number: 'XXXX-XXXX-4512', note: 'Original in Almirah', link: '' },
+            { id: 'v2', doc: 'PAN Card', memberId: 'self', number: 'ABCDE1234F', note: 'Linked with Aadhaar', link: '' },
+            { id: 'v3', doc: 'Passport', memberId: 'wife', number: 'Z1234567', note: 'Exp: 2032', link: '' }
+          ],
+          goals: [
+            { id: 'g1', name: 'New Family Car', target: 900000, saved: 340000, monthly: 20000, note: 'Compact SUV options' },
+            { id: 'g2', name: 'Land Plot Downpayment', target: 1500000, saved: 520000, monthly: 25000, note: 'Near main road' }
+          ],
+          lending: [
+            { id: 'ld1', person: 'Suman Da', kind: 'Lent', amount: 15000, due: '2027-01-15', note: 'Medical help' },
+            { id: 'ld2', person: 'Local Hardware', kind: 'Borrowed', amount: 3500, due: '2027-01-05', note: 'Home repair' }
+          ],
+          maintenance: [
+            { id: 'm1', item: 'Living Room AC', warrantyExpiry: '2027-05-10', lastService: '2026-04-12', note: 'Filter cleaned' },
+            { id: 'm2', item: 'Water Purifier', warrantyExpiry: '2026-12-30', lastService: '2026-06-20', note: 'Candle change due' }
+          ],
+          renewals: [
+            { id: 'r1', title: 'Car Insurance & PUC', category: 'Vehicle', dueDate: '2027-01-22', status: 'Upcoming' },
+            { id: 'r2', title: 'Property Tax', category: 'Tax', dueDate: '2027-03-15', status: 'Pending' }
+          ],
+          contacts: [
+            { id: 'ct1', name: 'Dr. Sen (Family Doctor)', role: 'Medical', phone: '9830011223', email: 'dr.sen@example.com' },
+            { id: 'ct2', name: 'HDFC Card Block Helpline', role: 'Emergency Bank', phone: '18002026161', email: 'support@hdfcbank.com' },
+            { id: 'ct3', name: 'Raju Electrician', role: 'Home Service', phone: '9831122334', email: '' }
+          ],
+          reminders: [
+            { id: 'rm1', person: 'Flat Owner', phone: '919830011223', due: '2027-01-05', message: 'Hi, friendly reminder for this month’s rent transfer.' },
+            { id: 'rm2', person: 'Pharmacy', phone: '919831122334', due: '2026-12-30', message: 'Please keep BP tablet refill ready for pickup.' }
+          ],
+          health: [
+            { id: 'h1', item: 'Annual Full Body Checkup', type: 'Checkup', memberId: 'parents', date: '2026-11-12', note: 'BP & Sugar normal' },
+            { id: 'h2', item: 'BP Tablet Refill', type: 'Medicine', memberId: 'parents', date: '2026-12-30', note: '30 days pack' }
+          ],
+          subscriptions: [
+            { id: 's1', name: 'JioFiber Broadband', cycle: 'Monthly', amount: 825, nextDate: '2027-01-05' },
+            { id: 's2', name: 'Family OTT Bundle', cycle: 'Yearly', amount: 1499, nextDate: '2027-06-18' }
+          ],
+          tasks: [
+            { id: 'tk1', title: 'Export monthly JSON backup', type: 'Monthly', due: '2027-01-01', done: false },
+            { id: 'tk2', title: 'Top up FASTag wallet', type: 'Urgent', due: '2026-12-28', done: false }
+          ]
+        };
+      }
+
+      function loadData() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return defaultData();
+          const parsed = JSON.parse(raw);
+          return Object.assign(defaultData(), parsed);
+        } catch (e) {
+          return defaultData();
+        }
+      }
+
+      function saveData() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+        } catch (e) {}
+      }
+
+      let data = loadData();
+      let session = null;
+      try { session = JSON.parse(sessionStorage.getItem(SESSION_KEY) || 'null'); } catch (e) { session = null; }
+      let activeTab = 'dashboard';
+      let memberFilter = 'all';
+      let moneyFilter = 'all';
+      let chMonth = 'all';
+      let chStatus = 'all';
+      let undoSnapshot = null;
+      let chartIncomeExp = null;
+      let chartCat = null;
+      let loginRole = 'admin';
+      let autoLockTimer = null;
+
+      function safeEsc(s) {
+        return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+      }
+      function t(key) {
+        return (LABELS[data.lang] && LABELS[data.lang][key]) || LABELS.en[key] || key;
+      }
+      function formatINR(num) {
+        if (data.privacy) return '₹ •••••';
+        const n = Number(num || 0);
+        return '₹' + n.toLocaleString('en-IN', { maximumFractionDigits: 0 });
+      }
+      function memberName(id) {
+        if (id === 'shared') return 'Shared';
+        if (id === 'all') return 'All Family';
+        const m = data.members.find(x => x.id === id);
+        return m ? m.name : id;
+      }
+      function snapshot() {
+        try { undoSnapshot = JSON.stringify(data); } catch (e) { undoSnapshot = null; }
+      }
+      function showToast(msg, allowUndo) {
+        const el = document.getElementById('toast');
+        document.getElementById('toastMsg').textContent = msg;
+        const ub = document.getElementById('toastUndoBtn');
+        if (allowUndo && undoSnapshot) ub.classList.remove('hidden');
+        else ub.classList.add('hidden');
+        el.classList.remove('hidden');
+        el.classList.add('flex');
+        clearTimeout(window.__toastT);
+        window.__toastT = setTimeout(() => { el.classList.add('hidden'); el.classList.remove('flex'); }, 4000);
+      }
+
+      function resetAutoLock() {
+        clearTimeout(autoLockTimer);
+        const mins = Number(data.autoLockMinutes || 0);
+        if (session && mins > 0) {
+          autoLockTimer = setTimeout(() => logout(), mins * 60 * 1000);
+        }
+      }
+      ['click', 'keydown', 'touchstart'].forEach(ev => document.addEventListener(ev, resetAutoLock, { passive: true }));
+
+      function applyTheme() {
+        let dark = false;
+        try { dark = localStorage.getItem(THEME_KEY) === 'dark'; } catch (e) {}
+        document.documentElement.classList.toggle('dark', dark);
+        const tb = document.getElementById('themeToggleBtn');
+        if (tb) tb.textContent = dark ? '☀️' : '🌙';
+      }
+
+      function showLoginScreen() {
+        document.getElementById('loginScreen').classList.remove('hidden');
+        document.getElementById('appShell').classList.add('hidden');
+        const sel = document.getElementById('loginMemberSelect');
+        const nonAdmins = data.members.filter(m => !m.isAdmin);
+        sel.innerHTML = nonAdmins.map(m => `<option value="${safeEsc(m.id)}">${safeEsc(m.name)}</option>`).join('');
+        document.getElementById('loginPinInput').value = '';
+        document.getElementById('loginError').classList.add('hidden');
+      }
+
+      function enterApp() {
+        document.getElementById('loginScreen').classList.add('hidden');
+        document.getElementById('appShell').classList.remove('hidden');
+        if (session && session.role === 'member') memberFilter = session.memberId;
+        buildSidebar();
+        render();
+        resetAutoLock();
+      }
+
+      function logout() {
+        session = null;
+        try { sessionStorage.removeItem(SESSION_KEY); } catch (e) {}
+        clearTimeout(autoLockTimer);
+        showLoginScreen();
+      }
+
+      function buildSidebar() {
+        const nav = document.getElementById('sidebarNav');
+        nav.innerHTML = NAV_ITEMS.map(item => `
+          <button type="button" data-nav="${item.id}" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-left text-xs font-semibold transition ${activeTab === item.id ? 'bg-gold-500 text-navy-950 font-extrabold shadow' : 'text-slate-200 hover:bg-white/10'}">
+            <span class="text-sm">${item.icon}</span>
+            <span class="truncate">${safeEsc(t(item.id))}</span>
+          </button>
+        `).join('');
+        nav.querySelectorAll('[data-nav]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            activeTab = btn.dataset.nav;
+            document.getElementById('sidebar').classList.add('-translate-x-full');
+            document.getElementById('sidebarBackdrop').classList.add('hidden');
+            buildSidebar();
+            render();
+          });
+        });
+      }
+
+      function openModal(html) {
+        const root = document.getElementById('modalRoot');
+        document.getElementById('modalCard').innerHTML = html;
+        root.classList.remove('hidden');
+        root.classList.add('flex');
+      }
+      function closeModal() {
+        const root = document.getElementById('modalRoot');
+        root.classList.add('hidden');
+        root.classList.remove('flex');
+      }
+      document.getElementById('modalRoot').addEventListener('click', e => {
+        if (e.target.id === 'modalRoot') closeModal();
+      });
+
+      function memberChipsHTML() {
+        if (session && session.role === 'member') {
+          return `<div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-royal-800 text-white text-[11px] font-bold">Locked: ${safeEsc(memberName(session.memberId))}</div>`;
+        }
+        const chips = [{ id: 'all', name: 'All Family' }, ...data.members, { id: 'shared', name: 'Shared' }];
+        return `<div class="flex flex-wrap gap-1.5">${chips.map(c => `
+          <button type="button" data-mfilter="${c.id}" class="px-3 py-1.5 rounded-full text-[11px] font-bold transition ${memberFilter === c.id ? 'bg-navy-900 dark:bg-gold-500 text-gold-300 dark:text-navy-950 shadow' : 'bg-white dark:bg-navy-800 border border-slate-200 dark:border-white/10 text-slate-600 dark:text-slate-300'}">${safeEsc(c.name)}</button>
+        `).join('')}</div>`;
+      }
+
+      function getStats(mid) {
+        const txs = mid === 'all' ? data.transactions : data.transactions.filter(x => x.memberId === mid);
+        const wls = mid === 'all' ? data.wallets : data.wallets.filter(x => x.ownerId === mid);
+        const ast = mid === 'all' ? data.assets : data.assets.filter(x => x.ownerId === mid);
+        const inv = mid === 'all' ? data.investments.reduce((s, x) => s + Number(x.current || 0), 0) : 0;
+        const loan = mid === 'all' ? data.loans.reduce((s, x) => s + Number(x.principal || 0), 0) : 0;
+        const ccUsed = mid === 'all' ? data.cards.reduce((s, x) => s + Number(x.used || 0), 0) : 0;
+        const income = txs.filter(x => x.type === 'income').reduce((s, x) => s + Number(x.amount || 0), 0);
+        const expense = txs.filter(x => x.type === 'expense').reduce((s, x) => s + Number(x.amount || 0), 0);
+        const bankCash = wls.reduce((s, x) => s + Number(x.balance || 0), 0);
+        const assetsVal = ast.reduce((s, x) => s + Number(x.value || 0), 0);
+        const netWorth = bankCash + assetsVal + inv - loan;
+        return { income, expense, savings: income - expense, bankCash, assetsVal, inv, ccUsed, netWorth };
+      }
+
+      function renderDashboard() {
+        const st = getStats(memberFilter);
+        const allSt = getStats('all');
+        const done365 = Object.values(data.challenge.days || {}).filter(v => v === 'done').length;
+        const memberRows = data.members.map(m => {
+          const ms = getStats(m.id);
+          return `<tr data-jump-member="${m.id}" class="border-t border-slate-100 dark:border-white/5 hover:bg-slate-50 dark:hover:bg-white/5 cursor-pointer transition">
+            <td class="py-2.5 px-3 font-bold">${safeEsc(m.name)}</td>
+            <td class="py-2.5 px-3 text-right tabular-nums">${formatINR(ms.bankCash)}</td>
+            <td class="py-2.5 px-3 text-right tabular-nums text-emerald-600 dark:text-emerald-400">${formatINR(ms.income)}</td>
+            <td class="py-2.5 px-3 text-right tabular-nums text-rose-600 dark:text-rose-400">${formatINR(ms.expense)}</td>
+            <td class="py-2.5 px-3 text-right tabular-nums font-bold">${formatINR(ms.netWorth)}</td>
+          </tr>`;
+        }).join('');
+
+        return `
+          <div class="space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              ${memberChipsHTML()}
+              <span class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">Backup: <span class="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 font-bold">${safeEsc(data.lastBackup)}</span></span>
+            </div>
+
+            <!-- Executive Hero Card -->
+            <div class="rounded-3xl bg-gradient-to-br from-navy-900 via-navy-800 to-royal-900 text-white p-5 sm:p-7 border border-gold-400/50 shadow-2xl">
+              <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-5">
+                <div>
+                  <p class="text-[11px] uppercase tracking-widest text-gold-300 font-bold">Welcome back • ${safeEsc(memberName(memberFilter))}</p>
+                  <p class="text-xs text-slate-300 mt-0.5">Family Net Worth (Monthly Balance: <strong class="text-emerald-300">${formatINR(st.savings)}</strong>)</p>
+                  <h1 class="text-3xl sm:text-5xl font-black tabular-nums mt-1.5 tracking-tight">${formatINR(st.netWorth)}</h1>
+                </div>
+                <div class="flex flex-wrap gap-2">
+                  <button type="button" data-goto="challenge365" class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold border border-white/15 transition">📅 365-Day Challenge (${done365})</button>
+                  <button type="button" data-goto="investments" class="px-3.5 py-2 rounded-xl bg-gold-500 text-navy-950 text-xs font-black shadow hover:brightness-105 transition">📊 FY Tax</button>
+                  <button type="button" id="dashNomineeBtn" class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold border border-white/15 transition">📄 Nominee Sheet</button>
+                  <button type="button" data-goto="reminders" class="px-3.5 py-2 rounded-xl bg-emerald-500/25 hover:bg-emerald-500/35 text-emerald-100 text-xs font-bold border border-emerald-400/30 transition">💬 WhatsApp Reminders</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- 4 KPI Cards -->
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+              <div class="glass rounded-2xl p-4 border border-slate-200/80 dark:border-white/10 shadow-sm">
+                <p class="text-[11px] text-slate-500 dark:text-slate-400 font-semibold">Income</p>
+                <p class="text-xl sm:text-2xl font-black tabular-nums text-emerald-600 dark:text-emerald-400 mt-1">${formatINR(st.income)}</p>
+              </div>
+              <div class="glass rounded-2xl p-4 border border-slate-200/80 dark:border-white/10 shadow-sm">
+                <p class="text-[11px] text-slate-500 dark:text-slate-400 font-semibold">Expenses</p>
+                <p class="text-xl sm:text-2xl font-black tabular-nums text-rose-600 dark:text-rose-400 mt-1">${formatINR(st.expense)}</p>
+              </div>
+              <div class="glass rounded-2xl p-4 border border-slate-200/80 dark:border-white/10 shadow-sm">
+                <p class="text-[11px] text-slate-500 dark:text-slate-400 font-semibold">Investments</p>
+                <p class="text-xl sm:text-2xl font-black tabular-nums text-royal-800 dark:text-gold-300 mt-1">${formatINR(allSt.inv)}</p>
+              </div>
+              <div class="glass rounded-2xl p-4 border border-slate-200/80 dark:border-white/10 shadow-sm">
+                <p class="text-[11px] text-slate-500 dark:text-slate-400 font-semibold">Credit Card Used</p>
+                <p class="text-xl sm:text-2xl font-black tabular-nums text-amber-600 dark:text-amber-300 mt-1">${formatINR(allSt.ccUsed)}</p>
+              </div>
+            </div>
+
+            <!-- Charts -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+              <div class="glass rounded-2xl p-4 border border-slate-200/80 dark:border-white/10 shadow-sm">
+                <h3 class="font-extrabold text-sm mb-3">Income vs Expense</h3>
+                <div class="h-56 relative" id="chartWrap1"><canvas id="chartIncExp"></canvas></div>
+              </div>
+              <div class="glass rounded-2xl p-4 border border-slate-200/80 dark:border-white/10 shadow-sm">
+                <h3 class="font-extrabold text-sm mb-3">Expense Categories</h3>
+                <div class="h-56 relative" id="chartWrap2"><canvas id="chartExpCat"></canvas></div>
+              </div>
+            </div>
+
+            <!-- Member-Wise Breakdown -->
+            ${memberFilter === 'all' ? `
+              <div class="glass rounded-2xl border border-slate-200/80 dark:border-white/10 overflow-hidden shadow-sm">
+                <div class="p-4 border-b border-slate-200/60 dark:border-white/10 flex justify-between items-center">
+                  <h3 class="font-extrabold text-sm">Member-Wise Family Breakdown</h3>
+                  <span class="text-[10px] text-slate-400">Tap a row to filter</span>
+                </div>
+                <div class="overflow-x-auto">
+                  <table class="w-full text-xs">
+                    <thead class="bg-slate-100/80 dark:bg-navy-900/70 text-slate-500 dark:text-slate-400">
+                      <tr>
+                        <th class="py-2.5 px-3 text-left">Member</th>
+                        <th class="py-2.5 px-3 text-right">Bank &amp; Cash</th>
+                        <th class="py-2.5 px-3 text-right">Income</th>
+                        <th class="py-2.5 px-3 text-right">Expense</th>
+                        <th class="py-2.5 px-3 text-right">Net Worth</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      ${memberRows}
+                      <tr class="border-t-2 border-gold-400/60 bg-gold-500/10 font-black">
+                        <td class="py-3 px-3">Family Total</td>
+                        <td class="py-3 px-3 text-right tabular-nums">${formatINR(allSt.bankCash)}</td>
+                        <td class="py-3 px-3 text-right tabular-nums">${formatINR(allSt.income)}</td>
+                        <td class="py-3 px-3 text-right tabular-nums">${formatINR(allSt.expense)}</td>
+                        <td class="py-3 px-3 text-right tabular-nums">${formatINR(allSt.netWorth)}</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }
+
+      function renderChallenge365() {
+        const mult = Number(data.challenge.multiplier || 1);
+        const days = data.challenge.days || {};
+        const target = 66795 * mult;
+        let saved = 0, doneCount = 0, missedCount = 0;
+        for (let d = 1; d <= 365; d++) {
+          if (days[d] === 'done') { saved += d * mult; doneCount++; }
+          else if (days[d] === 'missed') missedCount++;
+        }
+        const pct = Math.min(100, Math.round((saved / target) * 100));
+        const items = [];
+        for (let d = 1; d <= 365; d++) {
+          const m = Math.min(12, Math.floor((d - 1) / 30.42) + 1);
+          const st = days[d] || 'pending';
+          if (chMonth !== 'all' && Number(chMonth) !== m) continue;
+          if (chStatus !== 'all' && st !== chStatus) continue;
+          const cls = st === 'done'
+            ? 'bg-emerald-500/20 border-emerald-500 text-emerald-700 dark:text-emerald-300'
+            : st === 'missed'
+              ? 'bg-rose-500/20 border-rose-500 text-rose-700 dark:text-rose-300'
+              : 'bg-white dark:bg-navy-800 border-slate-200 dark:border-white/10';
+          const icon = st === 'done' ? '✓' : st === 'missed' ? '✗' : '•';
+          items.push(`<button type="button" data-day="${d}" class="p-2 rounded-xl border text-center transition hover:scale-[1.03] ${cls}">
+            <div class="text-[10px] font-bold opacity-75">D${d}</div>
+            <div class="text-xs font-black tabular-nums">${data.privacy ? '••' : '₹' + (d * mult)}</div>
+            <div class="text-[10px] font-black">${icon}</div>
+          </button>`);
+        }
+
+        return `
+          <div class="space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 class="text-lg font-black">365-Day Saving Challenge</h2>
+                <p class="text-xs text-slate-500 dark:text-slate-400">Tap any day: Pending → ✓ Done → ✗ Missed</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <select id="chMult" class="rounded-xl bg-white dark:bg-navy-800 border border-slate-200 dark:border-white/10 px-3 py-1.5 text-xs font-bold">
+                  ${[1, 2, 5, 10].map(x => `<option value="${x}" ${mult === x ? 'selected' : ''}>${x}x (${formatINR(66795 * x)})</option>`).join('')}
+                </select>
+                <button type="button" id="chMarkToday" class="px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-bold">Mark Today Done</button>
+                <button type="button" id="chReset" class="px-3 py-1.5 rounded-xl bg-rose-600 text-white text-xs font-bold">Reset</button>
+              </div>
+            </div>
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+              <div class="glass rounded-2xl p-3.5 border border-slate-200/70 dark:border-white/10"><p class="text-[10px] text-slate-400">Saved</p><p class="text-lg font-black text-emerald-600 dark:text-emerald-400 tabular-nums">${formatINR(saved)}</p></div>
+              <div class="glass rounded-2xl p-3.5 border border-slate-200/70 dark:border-white/10"><p class="text-[10px] text-slate-400">Remaining</p><p class="text-lg font-black tabular-nums">${formatINR(target - saved)}</p></div>
+              <div class="glass rounded-2xl p-3.5 border border-slate-200/70 dark:border-white/10"><p class="text-[10px] text-slate-400">Done (✓)</p><p class="text-lg font-black">${doneCount} days</p></div>
+              <div class="glass rounded-2xl p-3.5 border border-slate-200/70 dark:border-white/10"><p class="text-[10px] text-slate-400">Missed (✗)</p><p class="text-lg font-black text-rose-500">${missedCount} days</p></div>
+            </div>
+            <div class="glass rounded-2xl p-3 border border-slate-200/70 dark:border-white/10">
+              <div class="flex justify-between text-xs font-bold mb-1"><span>Progress</span><span>${pct}%</span></div>
+              <div class="h-2.5 rounded-full bg-slate-200 dark:bg-navy-900 overflow-hidden"><div class="h-full bg-gradient-to-r from-gold-400 to-emerald-500" style="width:${pct}%"></div></div>
+            </div>
+            <div class="flex flex-wrap gap-1.5">
+              ${['all', 'done', 'missed', 'pending'].map(s => `<button type="button" data-chs="${s}" class="px-3 py-1 rounded-full text-[11px] font-bold ${chStatus === s ? 'bg-navy-900 dark:bg-gold-500 text-gold-300 dark:text-navy-950' : 'bg-white dark:bg-navy-800 border border-slate-200 dark:border-white/10'}">${s.toUpperCase()}</button>`).join('')}
+              <select id="chMonthSel" class="rounded-full bg-white dark:bg-navy-800 border border-slate-200 dark:border-white/10 px-3 py-1 text-[11px] font-bold">
+                <option value="all" ${chMonth === 'all' ? 'selected' : ''}>All Months</option>
+                ${Array.from({ length: 12 }, (_, i) => `<option value="${i + 1}" ${Number(chMonth) === i + 1 ? 'selected' : ''}>Month ${i + 1}</option>`).join('')}
+              </select>
+            </div>
+            <div class="grid grid-cols-4 sm:grid-cols-7 md:grid-cols-10 gap-2">${items.join('')}</div>
+          </div>
+        `;
+      }
+
+      function renderMoney() {
+        let list = memberFilter === 'all' ? data.transactions : data.transactions.filter(x => x.memberId === memberFilter);
+        if (moneyFilter === 'extra') list = list.filter(x => x.extra);
+        else if (moneyFilter === 'income') list = list.filter(x => x.type === 'income');
+        else if (moneyFilter === 'expense') list = list.filter(x => x.type === 'expense');
+
+        return `
+          <div class="space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              ${memberChipsHTML()}
+              <div class="flex flex-wrap gap-2">
+                <button type="button" id="copyFixedBtn" class="px-3 py-2 rounded-xl bg-royal-800 text-white text-xs font-bold">Copy Last Month Fixed</button>
+                <button type="button" id="addTxBtn" class="px-3 py-2 rounded-xl bg-gold-500 text-navy-950 text-xs font-black">+ Add Entry</button>
+              </div>
+            </div>
+            <div class="flex flex-wrap gap-1.5">
+              ${['all', 'income', 'expense', 'extra'].map(f => `<button type="button" data-mof="${f}" class="px-3 py-1 rounded-full text-[11px] font-bold ${moneyFilter === f ? 'bg-navy-900 dark:bg-gold-500 text-gold-300 dark:text-navy-950' : 'bg-white dark:bg-navy-800 border border-slate-200 dark:border-white/10'}">${f === 'extra' ? 'Extra / Unplanned' : f.toUpperCase()}</button>`).join('')}
+            </div>
+            <div class="space-y-2">
+              ${list.map(x => `
+                <div class="glass rounded-2xl p-3.5 border border-slate-200/70 dark:border-white/10 flex items-center justify-between gap-3">
+                  <div class="min-w-0">
+                    <div class="flex items-center gap-2 flex-wrap">
+                      <p class="font-extrabold text-sm">${safeEsc(x.title)}</p>
+                      ${x.extra ? '<span class="px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-700 dark:text-amber-300 text-[10px] font-bold">Extra</span>' : ''}
+                      ${x.fixed ? '<span class="px-2 py-0.5 rounded-full bg-sky-500/20 text-sky-700 dark:text-sky-300 text-[10px] font-bold">Fixed</span>' : ''}
+                    </div>
+                    <p class="text-[11px] text-slate-500 dark:text-slate-400">${safeEsc(x.date)} • ${safeEsc(x.category)} • ${safeEsc(memberName(x.memberId))}</p>
+                  </div>
+                  <div class="flex items-center gap-1.5 shrink-0">
+                    <p class="font-black text-sm tabular-nums ${x.type === 'income' ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}">${x.type === 'income' ? '+' : '-'}${formatINR(x.amount)}</p>
+                    <button type="button" data-edit-tx="${x.id}" class="text-xs px-2 py-1 rounded-lg bg-slate-200 dark:bg-navy-900 font-bold" title="Edit">✏️</button>
+                    <button type="button" data-del-tx="${x.id}" class="text-xs px-2 py-1 rounded-lg bg-rose-500/15 text-rose-500 font-bold" title="Delete">🗑</button>
+                  </div>
+                </div>
+              `).join('') || '<p class="text-sm text-slate-400 text-center py-8">No entries found.</p>'}
+            </div>
+          </div>
+        `;
+      }
+
+      function renderCards() {
+        return `
+          <div class="space-y-4">
+            <div class="flex flex-wrap justify-between items-center gap-2">
+              <div>
+                <h2 class="text-lg font-black">Credit Card Manager</h2>
+                <p class="text-[11px] text-amber-600 dark:text-amber-300 font-semibold">Last 4 digits only • Never store CVV / PIN</p>
+              </div>
+              <button type="button" id="addCardBtn" class="px-3 py-2 rounded-xl bg-gold-500 text-navy-950 text-xs font-black">+ Add Credit Card</button>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              ${data.cards.map(c => {
+                const pct = c.limit > 0 ? Math.min(100, Math.round((c.used / c.limit) * 100)) : 0;
+                const warn = pct >= 30;
+                return `<div class="rounded-3xl bg-gradient-to-br from-navy-900 to-royal-900 text-white p-5 border border-gold-400/35 space-y-3 shadow-lg">
+                  <div class="flex justify-between items-start gap-2">
+                    <div><p class="font-black text-base">${safeEsc(c.bank)}</p><p class="text-xs text-slate-300 font-mono">•••• ${safeEsc(c.last4)}</p></div>
+                    <div class="flex items-center gap-1.5">
+                      <span class="px-2.5 py-1 rounded-full text-[10px] font-bold ${warn ? 'bg-amber-500/30 text-amber-200' : 'bg-emerald-500/30 text-emerald-200'}">${pct}% Used</span>
+                      <button type="button" data-edit-card="${c.id}" class="text-xs px-2 py-1 rounded-lg bg-white/10 hover:bg-white/20">✏️</button>
+                      <button type="button" data-del-list="cards:${c.id}" class="text-xs px-2 py-1 rounded-lg bg-rose-500/25 text-rose-200">🗑</button>
+                    </div>
+                  </div>
+                  <div>
+                    <div class="flex justify-between text-xs mb-1"><span>Used: ${formatINR(c.used)}</span><span>Limit: ${formatINR(c.limit)}</span></div>
+                    <div class="h-2 rounded-full bg-white/15 overflow-hidden"><div class="h-full ${warn ? 'bg-amber-400' : 'bg-emerald-400'}" style="width:${pct}%"></div></div>
+                  </div>
+                  <div class="flex justify-between text-[11px] text-slate-300">
+                    <span>Due Day: ${safeEsc(c.dueDay)}th</span>
+                    <span>Points: <strong class="text-gold-300">${Number(c.rewardPoints || 0).toLocaleString('en-IN')}</strong> (Exp: ${safeEsc(c.expiry || '-')})</span>
+                  </div>
+                </div>`;
+              }).join('') || '<p class="text-sm text-slate-400 py-6 text-center col-span-full">No credit cards added yet.</p>'}
+            </div>
+          </div>
+        `;
+      }
+
+      function renderWallets() {
+        const list = memberFilter === 'all' ? data.wallets : data.wallets.filter(x => x.ownerId === memberFilter);
+        return `
+          <div class="space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              ${memberChipsHTML()}
+              <button type="button" id="addWalletBtn" class="px-3 py-2 rounded-xl bg-gold-500 text-navy-950 text-xs font-black">+ Add Wallet / Bank</button>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+              ${list.map(w => {
+                const low = Number(w.balance) < Number(w.lowAlert || 0);
+                return `<div class="glass rounded-2xl p-4 border ${low ? 'border-amber-500' : 'border-slate-200/80 dark:border-white/10'} space-y-1.5">
+                  <div class="flex justify-between items-start gap-2">
+                    <div><p class="font-extrabold text-sm">${safeEsc(w.name)}</p><p class="text-[11px] text-slate-400">${safeEsc(w.type)} • ${safeEsc(memberName(w.ownerId))}</p></div>
+                    <div class="flex items-center gap-1">
+                      ${low ? '<span class="px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-600 dark:text-amber-300 text-[10px] font-bold">Low</span>' : ''}
+                      <button type="button" data-edit-wallet="${w.id}" class="text-xs px-2 py-1 rounded-lg bg-slate-200 dark:bg-navy-900 font-bold">✏️</button>
+                      <button type="button" data-del-list="wallets:${w.id}" class="text-xs px-2 py-1 rounded-lg bg-rose-500/15 text-rose-500 font-bold">🗑</button>
+                    </div>
+                  </div>
+                  <p class="text-2xl font-black tabular-nums">${formatINR(w.balance)}</p>
+                  <p class="text-[10px] text-slate-400">Nominee: ${safeEsc(w.nominee || '-')}</p>
+                </div>`;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      }
+
+      function renderInvestments() {
+        const taxSum = data.investments.filter(x => x.tax80).reduce((s, x) => s + Number(x.invested || 0), 0);
+        const taxPct = Math.min(100, Math.round((taxSum / 150000) * 100));
+        return `
+          <div class="space-y-4">
+            <div class="glass rounded-2xl p-4 border border-gold-400/50 space-y-2">
+              <div class="flex flex-wrap justify-between items-center gap-2">
+                <div><h3 class="font-black text-sm">Year-End FY Tax Summary (80C / 80D)</h3><p class="text-[11px] text-slate-500 dark:text-slate-400">April – March • Limit ₹1,50,000</p></div>
+                <div class="flex gap-2">
+                  <button type="button" id="addInvBtn" class="px-3 py-1.5 rounded-xl bg-gold-500 text-navy-950 text-xs font-black">+ Add Policy</button>
+                  <button type="button" id="exportFyCsvBtn" class="px-3 py-1.5 rounded-xl bg-navy-900 dark:bg-royal-800 text-gold-300 text-xs font-bold">Export FY CSV</button>
+                </div>
+              </div>
+              <div class="flex justify-between text-xs font-bold"><span>Eligible: ${formatINR(taxSum)}</span><span>${taxPct}%</span></div>
+              <div class="h-2.5 rounded-full bg-slate-200 dark:bg-navy-900 overflow-hidden"><div class="h-full bg-gradient-to-r from-royal-700 to-gold-500" style="width:${taxPct}%"></div></div>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+              ${data.investments.map(i => `
+                <div class="glass rounded-2xl p-4 border border-slate-200/80 dark:border-white/10 space-y-1.5">
+                  <div class="flex justify-between items-start gap-2">
+                    <div><p class="font-extrabold text-sm">${safeEsc(i.name)}</p><p class="text-[11px] text-slate-400">${safeEsc(i.freq)} • ${safeEsc(i.term)}</p></div>
+                    <div class="flex items-center gap-1.5">
+                      <span class="px-2 py-0.5 rounded-full bg-royal-800/15 text-royal-800 dark:text-gold-300 text-[10px] font-bold">${safeEsc(i.status)}</span>
+                      <button type="button" data-del-list="investments:${i.id}" class="text-xs px-1.5 py-0.5 rounded-lg bg-rose-500/15 text-rose-500 font-bold">🗑</button>
+                    </div>
+                  </div>
+                  <div class="flex justify-between text-xs"><span>Invested: ${formatINR(i.invested)}</span><span class="font-black text-emerald-600 dark:text-emerald-400">Value: ${formatINR(i.current)}</span></div>
+                  <p class="text-[10px] text-slate-400">Nominee: ${safeEsc(i.nominee)} ${i.tax80 ? '• Tax-Saving' : ''}</p>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      }
+
+      function renderLending() {
+        const lent = data.lending.filter(x => x.kind === 'Lent').reduce((s, x) => s + Number(x.amount || 0), 0);
+        const borrowed = data.lending.filter(x => x.kind === 'Borrowed').reduce((s, x) => s + Number(x.amount || 0), 0);
+        return `
+          <div class="space-y-4">
+            <div class="flex flex-wrap justify-between items-center gap-2">
+              <h2 class="text-lg font-black">Lending &amp; Borrowing (দেনা-পাওনা)</h2>
+              <button type="button" id="addLendBtn" class="px-3 py-2 rounded-xl bg-gold-500 text-navy-950 text-xs font-black">+ Add Entry</button>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div class="glass rounded-2xl p-4 border border-emerald-500/40"><p class="text-[11px] text-slate-500 dark:text-slate-400 font-bold">Total Lent (পাওনা)</p><p class="text-xl font-black text-emerald-600 dark:text-emerald-400 tabular-nums">${formatINR(lent)}</p></div>
+              <div class="glass rounded-2xl p-4 border border-rose-500/40"><p class="text-[11px] text-slate-500 dark:text-slate-400 font-bold">Total Borrowed (দেনা)</p><p class="text-xl font-black text-rose-600 dark:text-rose-400 tabular-nums">${formatINR(borrowed)}</p></div>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+              ${data.lending.map(x => `<div class="glass rounded-2xl p-4 border border-slate-200/80 dark:border-white/10 flex justify-between items-center gap-2">
+                <div><p class="font-extrabold text-sm">${safeEsc(x.person)}</p><p class="text-[11px] text-slate-400">${safeEsc(x.kind)} • Due: ${safeEsc(x.due || '-')} • ${safeEsc(x.note || '')}</p></div>
+                <div class="flex items-center gap-2"><p class="font-black text-sm tabular-nums ${x.kind === 'Lent' ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}">${formatINR(x.amount)}</p><button type="button" data-del-list="lending:${x.id}" class="text-xs px-1.5 py-0.5 rounded-lg bg-rose-500/15 text-rose-500 font-bold">🗑</button></div>
+              </div>`).join('')}
+            </div>
+          </div>
+        `;
+      }
+
+      function renderFamily() {
+        return `
+          <div class="space-y-4">
+            <div class="flex flex-wrap justify-between items-center gap-2">
+              <h2 class="text-lg font-black">Family Members &amp; PIN Manager</h2>
+              ${session && session.role === 'admin' ? `<button type="button" id="addMemberBtn" class="px-3 py-2 rounded-xl bg-gold-500 text-navy-950 text-xs font-black">+ Add Family Member</button>` : ''}
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+              ${data.members.map(m => `
+                <div class="glass rounded-2xl p-4 border border-slate-200/80 dark:border-white/10 flex items-center justify-between gap-3">
+                  <div>
+                    <p class="font-extrabold text-sm">${safeEsc(m.name)}</p>
+                    <p class="text-[11px] text-slate-400">${safeEsc(m.relation)} • PIN: <span class="font-mono font-bold">${data.privacy ? '••••' : safeEsc(m.pin)}</span></p>
+                  </div>
+                  ${session && session.role === 'admin' ? `<div class="flex items-center gap-1.5">
+                    <button type="button" data-set-pin="${m.id}" class="px-2.5 py-1.5 rounded-xl bg-royal-800 text-white text-[11px] font-bold">PIN</button>
+                    <button type="button" data-edit-member="${m.id}" class="px-2 py-1.5 rounded-xl bg-slate-200 dark:bg-navy-900 text-xs font-bold">✏️</button>
+                    ${!m.isAdmin ? `<button type="button" data-del-member="${m.id}" class="px-2 py-1.5 rounded-xl bg-rose-500/15 text-rose-500 text-xs font-bold">🗑</button>` : ''}
+                  </div>` : ''}
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      }
+
+      function renderSettings() {
+        return `
+          <div class="space-y-4 max-w-2xl">
+            <h2 class="text-lg font-black">Settings, Security &amp; Backup</h2>
+            <div class="glass rounded-2xl p-4 border border-slate-200/80 dark:border-white/10 space-y-3">
+              <h3 class="font-extrabold text-sm">Security &amp; PIN Manager</h3>
+              <div class="flex flex-wrap gap-2">
+                <button type="button" id="changeAdminPinBtn" class="px-3 py-2 rounded-xl bg-navy-900 dark:bg-gold-500 text-gold-300 dark:text-navy-950 text-xs font-bold">Change Admin PIN</button>
+                <button type="button" id="resetPinsBtn" class="px-3 py-2 rounded-xl bg-rose-600 text-white text-xs font-bold">Reset PINs (1234 / 0000)</button>
+              </div>
+              <div class="flex items-center gap-2 text-xs">
+                <label class="font-bold">Auto-Lock Timer:</label>
+                <select id="autoLockSel" class="rounded-xl bg-white dark:bg-navy-900 border border-slate-200 dark:border-white/10 px-3 py-1.5 font-bold">
+                  ${[0, 2, 5, 10].map(v => `<option value="${v}" ${Number(data.autoLockMinutes) === v ? 'selected' : ''}>${v === 0 ? 'Off' : v + ' min'}</option>`).join('')}
+                </select>
+              </div>
+            </div>
+            <div class="glass rounded-2xl p-4 border border-slate-200/80 dark:border-white/10 space-y-3">
+              <h3 class="font-extrabold text-sm">Backup &amp; Printable Sheet</h3>
+              <div class="flex flex-wrap gap-2">
+                <button type="button" id="exportJsonBtn" class="px-3 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold">Export JSON Backup</button>
+                <label class="px-3 py-2 rounded-xl bg-sky-600 text-white text-xs font-bold cursor-pointer">
+                  Restore JSON <input id="importJsonInput" type="file" accept=".json" class="hidden" />
+                </label>
+                <button type="button" id="printSummaryBtn" class="px-3 py-2 rounded-xl bg-royal-800 text-white text-xs font-bold">Printable Nominee Sheet</button>
+              </div>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400">Last backup: <strong>${safeEsc(data.lastBackup)}</strong></p>
+            </div>
+          </div>
+        `;
+      }
+
+      function renderSimpleGrid(title, list, cardFn, addBtnId, addLabel) {
+        return `
+          <div class="space-y-4">
+            <div class="flex flex-wrap justify-between items-center gap-2">
+              <h2 class="text-lg font-black">${safeEsc(title)}</h2>
+              <button type="button" id="${addBtnId}" class="px-3 py-2 rounded-xl bg-gold-500 text-navy-950 text-xs font-black">${safeEsc(addLabel)}</button>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+              ${(list || []).map(cardFn).join('') || '<p class="text-sm text-slate-400 py-6 text-center col-span-full">No items added yet.</p>'}
+            </div>
+          </div>
+        `;
+      }
+
+      function openPrintSummaryModal() {
+        const html = `
+          <div class="space-y-4">
+            <div class="flex justify-between items-center no-print">
+              <h3 class="font-black text-base">Printable Emergency &amp; Nominee Sheet</h3>
+              <div class="flex gap-2">
+                <button type="button" onclick="window.print()" class="px-3 py-1.5 rounded-xl bg-royal-800 text-white text-xs font-bold">Print / PDF</button>
+                <button type="button" id="mCancel" class="px-3 py-1.5 rounded-xl bg-slate-200 dark:bg-navy-900 text-xs font-bold">Close</button>
+              </div>
+            </div>
+            <div class="text-xs space-y-3">
+              <p class="text-[11px] text-amber-600 dark:text-amber-300 font-bold">Safe Summary: Contains NO PINs, OTPs, CVVs, or passwords.</p>
+              <div>
+                <h4 class="font-extrabold border-b pb-1 mb-1">Bank Accounts &amp; Wallets</h4>
+                ${data.wallets.map(w => `<div>• ${safeEsc(w.name)} (${safeEsc(memberName(w.ownerId))}) — Nominee: <strong>${safeEsc(w.nominee || '-')}</strong></div>`).join('')}
+              </div>
+              <div>
+                <h4 class="font-extrabold border-b pb-1 mb-1">Investments &amp; Insurance</h4>
+                ${data.investments.map(i => `<div>• ${safeEsc(i.name)} (${safeEsc(i.term)}) — Nominee: <strong>${safeEsc(i.nominee || '-')}</strong></div>`).join('')}
+              </div>
+              <div>
+                <h4 class="font-extrabold border-b pb-1 mb-1">Assets &amp; Property</h4>
+                ${data.assets.map(a => `<div>• ${safeEsc(a.name)} (${safeEsc(memberName(a.ownerId))}) — Nominee: <strong>${safeEsc(a.nominee || '-')}</strong></div>`).join('')}
+              </div>
+              <div>
+                <h4 class="font-extrabold border-b pb-1 mb-1">Emergency Contacts</h4>
+                ${data.contacts.map(c => `<div>• ${safeEsc(c.name)} (${safeEsc(c.role)}): <strong>${safeEsc(c.phone)}</strong> ${c.email ? '• ' + safeEsc(c.email) : ''}</div>`).join('')}
+              </div>
+            </div>
+          </div>
+        `;
+        openModal(html);
+        const mc = document.getElementById('mCancel');
+        if (mc) mc.onclick = closeModal;
+      }
+
+      function renderChartsIfDashboard() {
+        if (activeTab !== 'dashboard' || typeof Chart === 'undefined') return;
+        try {
+          const st = getStats(memberFilter);
+          const ctx1 = document.getElementById('chartIncExp');
+          if (ctx1) {
+            if (chartIncomeExp) chartIncomeExp.destroy();
+            chartIncomeExp = new Chart(ctx1, {
+              type: 'bar',
+              data: {
+                labels: ['Income', 'Expense', 'Savings'],
+                datasets: [{
+                  label: '₹',
+                  data: [st.income, st.expense, Math.max(0, st.savings)],
+                  backgroundColor: ['#10B981', '#F43F5E', '#D4AF37'],
+                  borderRadius: 8
+                }]
+              },
+              options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
+            });
+          }
+          const ctx2 = document.getElementById('chartExpCat');
+          if (ctx2) {
+            const txs = (memberFilter === 'all' ? data.transactions : data.transactions.filter(x => x.memberId === memberFilter)).filter(x => x.type === 'expense');
+            const map = {};
+            txs.forEach(x => { map[x.category || 'Other'] = (map[x.category || 'Other'] || 0) + Number(x.amount || 0); });
+            const labels = Object.keys(map);
+            const values = Object.values(map);
+            if (chartCat) chartCat.destroy();
+            chartCat = new Chart(ctx2, {
+              type: 'doughnut',
+              data: {
+                labels: labels.length ? labels : ['No Expenses'],
+                datasets: [{
+                  data: values.length ? values : [1],
+                  backgroundColor: ['#6D28D9', '#D4AF37', '#F43F5E', '#0EA5E9', '#10B981', '#F59E0B']
+                }]
+              },
+              options: { responsive: true, maintainAspectRatio: false }
+            });
+          }
+        } catch (e) {}
+      }
+
+      function renderAiHelp() {
+        const st = getStats('all');
+        const lowWallets = data.wallets.filter(w => Number(w.balance) < Number(w.lowAlert || 0));
+        const highCards = data.cards.filter(c => c.limit > 0 && (c.used / c.limit) >= 0.3);
+        const taxSum = data.investments.filter(x => x.tax80).reduce((s, x) => s + Number(x.invested || 0), 0);
+        const done365 = Object.values(data.challenge.days || {}).filter(v => v === 'done').length;
+
+        return `
+          <div class="space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 class="text-lg font-black">🤖 Smart Help &amp; Assistant</h2>
+                <p class="text-xs text-slate-500 dark:text-slate-400">Instant insights from your RR LIFE data (100% offline &amp; private)</p>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap gap-2">
+              <button type="button" data-ai-q="summary" class="px-3 py-2 rounded-xl bg-navy-900 dark:bg-gold-500 text-gold-300 dark:text-navy-950 text-xs font-bold">📊 My Financial Summary</button>
+              <button type="button" data-ai-q="alerts" class="px-3 py-2 rounded-xl bg-amber-500/20 text-amber-700 dark:text-amber-300 text-xs font-bold">⚠️ Low Balance &amp; Card Alerts</button>
+              <button type="button" data-ai-q="tax" class="px-3 py-2 rounded-xl bg-royal-800 text-white text-xs font-bold">🧾 80C / 80D Tax Status</button>
+              <button type="button" data-ai-q="challenge" class="px-3 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold">📅 365-Day Progress</button>
+            </div>
+
+            <div id="aiReplyBox" class="glass rounded-2xl p-4 border border-gold-400/40 text-sm space-y-2">
+              <p class="font-extrabold text-royal-800 dark:text-gold-300">Hello! How can I help you today?</p>
+              <p class="text-xs text-slate-600 dark:text-slate-300">Tap any quick button above or type your question below (e.g. <em>net worth, tax, card, wallet, backup, 365</em>).</p>
+              <ul class="text-xs space-y-1 pt-1 text-slate-500 dark:text-slate-400">
+                <li>• Net Worth: <strong>${formatINR(st.netWorth)}</strong></li>
+                <li>• Low Wallet Alerts: <strong>${lowWallets.length}</strong> • High Card Usage (&ge;30%): <strong>${highCards.length}</strong></li>
+                <li>• 80C/80D Saved: <strong>${formatINR(taxSum)}</strong> / ₹1,50,000</li>
+                <li>• 365-Day Challenge Done: <strong>${done365} days</strong></li>
+              </ul>
+            </div>
+
+            <div class="flex gap-2">
+              <input id="aiInput" type="text" placeholder="Ask something (e.g. card, tax, wallet, 365, backup)..." class="flex-1 rounded-xl border border-slate-300 dark:border-white/15 bg-white dark:bg-navy-900 px-3.5 py-2.5 text-xs focus:outline-none focus:ring-2 focus:ring-gold-400" />
+              <button type="button" id="aiAskBtn" class="px-4 py-2.5 rounded-xl bg-gold-500 text-navy-950 text-xs font-black">Ask</button>
+            </div>
+          </div>
+        `;
+      }
+
+      function answerAiQuery(q) {
+        const box = document.getElementById('aiReplyBox');
+        if (!box) return;
+        const txt = String(q || '').toLowerCase();
+        const st = getStats('all');
+        const lowWallets = data.wallets.filter(w => Number(w.balance) < Number(w.lowAlert || 0));
+        const highCards = data.cards.filter(c => c.limit > 0 && (c.used / c.limit) >= 0.3);
+        const taxSum = data.investments.filter(x => x.tax80).reduce((s, x) => s + Number(x.invested || 0), 0);
+        const done365 = Object.values(data.challenge.days || {}).filter(v => v === 'done').length;
+
+        let title = 'Smart Insight';
+        let body = '';
+        if (txt.includes('summary') || txt.includes('net') || txt.includes('worth')) {
+          title = '📊 Financial Summary';
+          body = `Family Net Worth: <strong>${formatINR(st.netWorth)}</strong><br/>Total Income: <strong>${formatINR(st.income)}</strong> • Expenses: <strong>${formatINR(st.expense)}</strong><br/>Monthly Savings: <strong>${formatINR(st.savings)}</strong><br/>Bank &amp; Cash: <strong>${formatINR(st.bankCash)}</strong>`;
+        } else if (txt.includes('alert') || txt.includes('card') || txt.includes('wallet') || txt.includes('low')) {
+          title = '⚠️ Alerts & Reminders';
+          const wl = lowWallets.length ? lowWallets.map(w => `${safeEsc(w.name)} (${formatINR(w.balance)})`).join(', ') : 'None';
+          const cc = highCards.length ? highCards.map(c => `${safeEsc(c.bank)} (${Math.round((c.used / c.limit) * 100)}%)`).join(', ') : 'None';
+          body = `Low Wallets: <strong>${wl}</strong><br/>High Credit Card Usage (&ge;30%): <strong>${cc}</strong><br/>Tip: Keeping card utilization below 30% helps your credit score.`;
+        } else if (txt.includes('tax') || txt.includes('80c') || txt.includes('80d')) {
+          title = '🧾 80C / 80D Tax Status';
+          const rem = Math.max(0, 150000 - taxSum);
+          body = `Eligible Tax-Saving Investments: <strong>${formatINR(taxSum)}</strong> out of <strong>₹1,50,000</strong>.<br/>Remaining limit: <strong>${formatINR(rem)}</strong>.`;
+        } else if (txt.includes('365') || txt.includes('challenge')) {
+          title = '📅 365-Day Challenge';
+          body = `You have completed <strong>${done365}</strong> out of <strong>365 days</strong> (${Math.round((done365 / 365) * 100)}%). Keep going!`;
+        } else if (txt.includes('backup') || txt.includes('save')) {
+          title = '💾 Backup Advice';
+          body = `Last JSON backup: <strong>${safeEsc(data.lastBackup)}</strong>. Go to <strong>Settings &amp; Backup</strong> to download a fresh copy regularly.`;
+        } else {
+          title = '🤖 Quick Guide';
+          body = `Try asking about <strong>summary</strong>, <strong>card</strong>, <strong>wallet</strong>, <strong>tax</strong>, <strong>365</strong>, or <strong>backup</strong>. You can also use the quick buttons above.`;
+        }
+        box.innerHTML = `<p class="font-extrabold text-royal-800 dark:text-gold-300">${title}</p><p class="text-xs leading-relaxed">${body}</p>`;
+      }
+
+      function render() {
+        const main = document.getElementById('mainContent');
+        if (!main) return;
+        document.getElementById('topTitle').textContent = t(activeTab);
+        document.getElementById('sessionSubtitle').textContent = session
+          ? `${session.role === 'admin' ? 'Admin' : 'Member'} • ${memberName(memberFilter)}`
+          : '';
+
+        let html = '';
+        switch (activeTab) {
+          case 'dashboard': html = renderDashboard(); break;
+          case 'challenge365': html = renderChallenge365(); break;
+          case 'money': html = renderMoney(); break;
+          case 'cards': html = renderCards(); break;
+          case 'wallets': html = renderWallets(); break;
+          case 'investments': html = renderInvestments(); break;
+          case 'lending': html = renderLending(); break;
+          case 'family': html = renderFamily(); break;
+          case 'settings': html = renderSettings(); break;
+          case 'assets':
+            html = renderSimpleGrid('Assets & Property', data.assets, a => `<div class="glass rounded-2xl p-4 border border-slate-200/80 dark:border-white/10 flex justify-between items-center gap-2"><div><p class="font-extrabold text-sm">${safeEsc(a.name)}</p><p class="text-[11px] text-slate-400">Owner: ${safeEsc(memberName(a.ownerId))} • Nominee: ${safeEsc(a.nominee)}</p></div><div class="flex items-center gap-2"><p class="font-black text-sm tabular-nums">${formatINR(a.value)}</p><button type="button" data-del-list="assets:${a.id}" class="text-xs px-1.5 py-0.5 rounded-lg bg-rose-500/15 text-rose-500 font-bold">🗑</button></div></div>`, 'addAssetBtn', '+ Add Asset');
+            break;
+          case 'loans':
+            html = renderSimpleGrid('Loans & EMI Calculator', data.loans, l => `<div class="glass rounded-2xl p-4 border border-slate-200/80 dark:border-white/10 space-y-1"><div class="flex justify-between"><p class="font-extrabold text-sm">${safeEsc(l.name)}</p><button type="button" data-del-list="loans:${l.id}" class="text-xs px-1.5 py-0.5 rounded-lg bg-rose-500/15 text-rose-500 font-bold">🗑</button></div><p class="text-xs text-slate-500">Rate: ${l.rate}% • Remaining: ${l.remainingMonths} months</p><p class="text-lg font-black tabular-nums">EMI: ${formatINR(l.emi)} / mo</p><p class="text-[11px] text-slate-400">Principal Left: ${formatINR(l.principal)}</p></div>`, 'addLoanBtn', '+ Add Loan');
+            break;
+          case 'goals':
+            html = renderSimpleGrid('Future Goals & Purchase Planner', data.goals, g => {
+              const pct = g.target > 0 ? Math.min(100, Math.round((g.saved / g.target) * 100)) : 0;
+              const eta = g.monthly > 0 ? Math.ceil((g.target - g.saved) / g.monthly) : 0;
+              return `<div class="glass rounded-2xl p-4 border border-slate-200/80 dark:border-white/10 space-y-2"><div class="flex justify-between items-center"><p class="font-extrabold text-sm">${safeEsc(g.name)}</p><div class="flex items-center gap-2"><span class="text-xs font-bold text-gold-500">${pct}%</span><button type="button" data-del-list="goals:${g.id}" class="text-xs px-1.5 py-0.5 rounded-lg bg-rose-500/15 text-rose-500 font-bold">🗑</button></div></div><div class="h-2 rounded-full bg-slate-200 dark:bg-navy-900 overflow-hidden"><div class="h-full bg-gold-500" style="width:${pct}%"></div></div><p class="text-xs">${formatINR(g.saved)} / ${formatINR(g.target)} • ETA: ~${eta} mo</p><p class="text-[11px] text-slate-400">${safeEsc(g.note)}</p></div>`;
+            }, 'addGoalBtn', '+ Add Goal');
+            break;
+          case 'vault':
+            html = `<div class="mb-3 flex flex-wrap justify-between items-center gap-2"><div><h2 class="text-lg font-black">Document Vault (Masked)</h2><p class="text-[11px] text-slate-500 dark:text-slate-400">Attach Google Drive / DigiLocker links safely</p></div><div class="flex flex-wrap gap-2"><a href="https://www.digilocker.gov.in/" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-xl bg-sky-600 text-white text-xs font-bold">Open DigiLocker</a><button type="button" id="addVaultBtn" class="px-3 py-1.5 rounded-xl bg-gold-500 text-navy-950 text-xs font-black">+ Add Document</button></div></div><div class="grid grid-cols-1 md:grid-cols-2 gap-3">${data.vault.map(v => `<div class="glass rounded-2xl p-4 border border-slate-200/80 dark:border-white/10"><div class="flex justify-between items-start"><p class="font-extrabold text-sm">${safeEsc(v.doc)}</p><button type="button" data-del-list="vault:${v.id}" class="text-xs px-1.5 py-0.5 rounded-lg bg-rose-500/15 text-rose-500 font-bold">🗑</button></div><p class="text-xs font-mono text-royal-800 dark:text-gold-300 mt-1">${data.privacy ? '••••-••••-••••' : safeEsc(v.number)}</p><p class="text-[11px] text-slate-400 mt-1">${safeEsc(memberName(v.memberId))} • ${safeEsc(v.note)}</p>${v.link ? `<a href="${safeEsc(v.link)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 mt-2 px-2.5 py-1 rounded-lg bg-royal-800/15 dark:bg-gold-500/20 text-royal-800 dark:text-gold-300 text-[11px] font-bold hover:underline">📎 Open File / Drive Link</a>` : ''}</div>`).join('')}</div>`;
+            break;
+          case 'contacts':
+            html = `<div class="mb-3 flex flex-wrap justify-between items-center gap-2"><h2 class="text-lg font-black">Emergency &amp; Service Contacts</h2><div class="flex gap-2"><button type="button" id="addContactBtn" class="px-3 py-1.5 rounded-xl bg-gold-500 text-navy-950 text-xs font-black">+ Add Contact</button><button type="button" id="printSummaryBtn" class="px-3 py-1.5 rounded-xl bg-royal-800 text-white text-xs font-bold">Printable Sheet</button></div></div><div class="grid grid-cols-1 md:grid-cols-2 gap-3">${data.contacts.map(x => `<div class="glass rounded-2xl p-4 border border-slate-200/80 dark:border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-2"><div><p class="font-extrabold text-sm">${safeEsc(x.name)}</p><p class="text-[11px] text-slate-400">${safeEsc(x.role)}</p>${x.email ? `<a href="mailto:${safeEsc(x.email)}" class="text-[11px] text-sky-600 dark:text-sky-400 hover:underline block mt-0.5">✉️ ${safeEsc(x.email)}</a>` : ''}</div><div class="flex items-center gap-2 shrink-0"><a href="tel:${safeEsc(x.phone)}" class="px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-bold">${safeEsc(x.phone)}</a><button type="button" data-del-list="contacts:${x.id}" class="text-xs px-1.5 py-0.5 rounded-lg bg-rose-500/15 text-rose-500 font-bold">🗑</button></div></div>`).join('')}</div>`;
+            break;
+          case 'reminders':
+            html = renderSimpleGrid('WhatsApp Reminders', data.reminders || [], r => `<div class="glass rounded-2xl p-4 border border-slate-200/80 dark:border-white/10 space-y-2"><div class="flex justify-between items-start gap-2"><div><p class="font-extrabold text-sm">${safeEsc(r.person || 'Reminder')}</p><p class="text-[11px] text-slate-400">${safeEsc(r.phone || 'Any contact')} • Due: ${safeEsc(r.due || '-')}</p></div><button type="button" data-del-list="reminders:${r.id}" class="text-xs px-1.5 py-0.5 rounded-lg bg-rose-500/15 text-rose-500 font-bold">🗑</button></div><p class="text-xs text-slate-600 dark:text-slate-300">${safeEsc(r.message)}</p><a href="https://wa.me/${String(r.phone || '').replace(/\D/g, '')}?text=${encodeURIComponent(r.message || '')}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-bold">💬 Send on WhatsApp</a></div>`, 'addRemBtn', '+ Add Reminder');
+            break;
+          case 'aihelp':
+            html = renderAiHelp();
+            break;
+          case 'maintenance':
+            html = renderSimpleGrid('Home Maintenance & Warranty', data.maintenance, x => `<div class="glass rounded-2xl p-4 border border-slate-200/80 dark:border-white/10"><div class="flex justify-between"><p class="font-extrabold text-sm">${safeEsc(x.item)}</p><button type="button" data-del-list="maintenance:${x.id}" class="text-xs px-1.5 py-0.5 rounded-lg bg-rose-500/15 text-rose-500 font-bold">🗑</button></div><p class="text-[11px] text-slate-400">Warranty: ${safeEsc(x.warrantyExpiry)} • Last Service: ${safeEsc(x.lastService)}</p><p class="text-[11px] text-slate-500">${safeEsc(x.note)}</p></div>`, 'addMaintBtn', '+ Add Appliance');
+            break;
+          case 'renewals':
+            html = renderSimpleGrid('Renewals & Deadlines', data.renewals, x => `<div class="glass rounded-2xl p-4 border border-slate-200/80 dark:border-white/10 flex justify-between items-center gap-2"><div><p class="font-extrabold text-sm">${safeEsc(x.title)}</p><p class="text-[11px] text-slate-400">${safeEsc(x.category)} • Due: ${safeEsc(x.dueDate)}</p></div><div class="flex items-center gap-2"><span class="px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-600 dark:text-amber-300 text-[10px] font-bold">${safeEsc(x.status)}</span><button type="button" data-del-list="renewals:${x.id}" class="text-xs px-1.5 py-0.5 rounded-lg bg-rose-500/15 text-rose-500 font-bold">🗑</button></div></div>`, 'addRenewBtn', '+ Add Renewal');
+            break;
+          case 'health':
+            html = renderSimpleGrid('Health & Checkups', data.health, x => `<div class="glass rounded-2xl p-4 border border-slate-200/80 dark:border-white/10"><div class="flex justify-between"><p class="font-extrabold text-sm">${safeEsc(x.item)}</p><button type="button" data-del-list="health:${x.id}" class="text-xs px-1.5 py-0.5 rounded-lg bg-rose-500/15 text-rose-500 font-bold">🗑</button></div><p class="text-[11px] text-slate-400">${safeEsc(x.type)} • ${safeEsc(memberName(x.memberId))} • ${safeEsc(x.date)}</p><p class="text-[11px] text-slate-500">${safeEsc(x.note)}</p></div>`, 'addHealthBtn', '+ Add Record');
+            break;
+          case 'subscriptions':
+            html = renderSimpleGrid('Subscriptions', data.subscriptions, x => `<div class="glass rounded-2xl p-4 border border-slate-200/80 dark:border-white/10 flex justify-between items-center gap-2"><div><p class="font-extrabold text-sm">${safeEsc(x.name)}</p><p class="text-[11px] text-slate-400">${safeEsc(x.cycle)} • Next: ${safeEsc(x.nextDate)}</p></div><div class="flex items-center gap-2"><p class="font-black text-sm tabular-nums">${formatINR(x.amount)}</p><button type="button" data-del-list="subscriptions:${x.id}" class="text-xs px-1.5 py-0.5 rounded-lg bg-rose-500/15 text-rose-500 font-bold">🗑</button></div></div>`, 'addSubBtn', '+ Add Subscription');
+            break;
+          case 'tasks':
+            html = renderSimpleGrid('Life Notes & Tasks', data.tasks, x => `<div class="glass rounded-2xl p-4 border border-slate-200/80 dark:border-white/10 flex items-center justify-between gap-3"><label class="flex items-center gap-3 cursor-pointer flex-1"><input data-tog-task="${x.id}" type="checkbox" ${x.done ? 'checked' : ''} class="w-4 h-4" /><div><p class="font-bold text-sm ${x.done ? 'line-through text-slate-400' : ''}">${safeEsc(x.title)}</p><p class="text-[11px] text-slate-400">${safeEsc(x.type)} • Due: ${safeEsc(x.due)}</p></div></label><button type="button" data-del-list="tasks:${x.id}" class="text-xs px-1.5 py-0.5 rounded-lg bg-rose-500/15 text-rose-500 font-bold">🗑</button></div>`, 'addTaskBtn', '+ Add Task');
+            break;
+          default: html = renderDashboard(); break;
+        }
+        main.innerHTML = html;
+        bindEvents();
+        renderChartsIfDashboard();
+      }
+
+      function bindEvents() {
+        document.querySelectorAll('[data-mfilter]').forEach(b => b.addEventListener('click', () => { memberFilter = b.dataset.mfilter; render(); }));
+        document.querySelectorAll('[data-goto]').forEach(b => b.addEventListener('click', () => { activeTab = b.dataset.goto; buildSidebar(); render(); }));
+        document.querySelectorAll('[data-jump-member]').forEach(r => r.addEventListener('click', () => { memberFilter = r.dataset.jumpMember; render(); }));
+        const dNom = document.getElementById('dashNomineeBtn');
+        if (dNom) dNom.addEventListener('click', openPrintSummaryModal);
+
+        // Smart Help (AI)
+        document.querySelectorAll('[data-ai-q]').forEach(b => b.addEventListener('click', () => answerAiQuery(b.dataset.aiQ)));
+        const aiAskBtn = document.getElementById('aiAskBtn');
+        const aiInput = document.getElementById('aiInput');
+        if (aiAskBtn && aiInput) {
+          aiAskBtn.addEventListener('click', () => answerAiQuery(aiInput.value));
+          aiInput.addEventListener('keydown', e => { if (e.key === 'Enter') answerAiQuery(aiInput.value); });
+        }
+
+        // Generic delete
+        document.querySelectorAll('[data-del-list]').forEach(b => b.addEventListener('click', () => {
+          const [key, id] = b.dataset.delList.split(':');
+          if (!Array.isArray(data[key])) return;
+          snapshot(); data[key] = data[key].filter(x => x.id !== id); saveData(); render(); showToast('Item deleted', true);
+        }));
+
+        // 365-Day Challenge
+        document.querySelectorAll('[data-day]').forEach(b => b.addEventListener('click', () => {
+          const d = Number(b.dataset.day);
+          const cur = data.challenge.days[d] || 'pending';
+          data.challenge.days[d] = cur === 'pending' ? 'done' : cur === 'done' ? 'missed' : 'pending';
+          saveData(); render();
+        }));
+        const chMult = document.getElementById('chMult');
+        if (chMult) chMult.addEventListener('change', () => { data.challenge.multiplier = Number(chMult.value); saveData(); render(); });
+        document.querySelectorAll('[data-chs]').forEach(b => b.addEventListener('click', () => { chStatus = b.dataset.chs; render(); }));
+        const chMS = document.getElementById('chMonthSel');
+        if (chMS) chMS.addEventListener('change', () => { chMonth = chMS.value; render(); });
+        const chMT = document.getElementById('chMarkToday');
+        if (chMT) chMT.addEventListener('click', () => {
+          for (let d = 1; d <= 365; d++) {
+            if (!data.challenge.days[d] || data.challenge.days[d] === 'pending') { data.challenge.days[d] = 'done'; break; }
+          }
+          saveData(); render(); showToast('Marked next pending day as Done!', false);
+        });
+        const chR = document.getElementById('chReset');
+        if (chR) chR.addEventListener('click', () => {
+          openModal(`<h3 class="font-black text-base mb-2">Reset 365-Day Challenge?</h3><p class="text-xs text-slate-500 mb-4">This will clear all tick/cross marks. You can undo right after.</p><div class="flex justify-end gap-2"><button type="button" id="mCancel" class="px-3 py-2 rounded-xl bg-slate-200 dark:bg-navy-900 text-xs font-bold">Cancel</button><button type="button" id="mConfirmRst" class="px-3 py-2 rounded-xl bg-rose-600 text-white text-xs font-black">Reset</button></div>`);
+          document.getElementById('mCancel').onclick = closeModal;
+          document.getElementById('mConfirmRst').onclick = () => {
+            snapshot(); data.challenge.days = {}; saveData(); closeModal(); render(); showToast('365-Day Challenge reset', true);
+          };
+        });
+
+        // Money & Budget
+        document.querySelectorAll('[data-mof]').forEach(b => b.addEventListener('click', () => { moneyFilter = b.dataset.mof; render(); }));
+        document.querySelectorAll('[data-del-tx]').forEach(b => b.addEventListener('click', () => {
+          snapshot(); data.transactions = data.transactions.filter(x => x.id !== b.dataset.delTx); saveData(); render(); showToast('Entry deleted', true);
+        }));
+        document.querySelectorAll('[data-edit-tx]').forEach(b => b.addEventListener('click', () => {
+          const tx = data.transactions.find(x => x.id === b.dataset.editTx);
+          if (tx) openTxModal(tx);
+        }));
+        const addTxBtn = document.getElementById('addTxBtn');
+        if (addTxBtn) addTxBtn.addEventListener('click', () => openTxModal(null));
+        const copyFixed = document.getElementById('copyFixedBtn');
+        if (copyFixed) copyFixed.addEventListener('click', () => {
+          snapshot();
+          const today = new Date().toISOString().slice(0, 10);
+          const fixed = data.transactions.filter(x => x.fixed);
+          fixed.forEach((f, idx) => data.transactions.unshift({ ...f, id: 'fx' + Date.now() + idx, date: today }));
+          saveData(); render(); showToast(`Copied ${fixed.length} fixed entries`, true);
+        });
+
+        // Cards & Wallets
+        const addC = document.getElementById('addCardBtn');
+        if (addC) addC.addEventListener('click', () => openCardModal(null));
+        document.querySelectorAll('[data-edit-card]').forEach(b => b.addEventListener('click', () => {
+          const c = data.cards.find(x => x.id === b.dataset.editCard);
+          if (c) openCardModal(c);
+        }));
+        const addW = document.getElementById('addWalletBtn');
+        if (addW) addW.addEventListener('click', () => openWalletModal(null));
+        document.querySelectorAll('[data-edit-wallet]').forEach(b => b.addEventListener('click', () => {
+          const w = data.wallets.find(x => x.id === b.dataset.editWallet);
+          if (w) openWalletModal(w);
+        }));
+
+        // Tasks toggle
+        document.querySelectorAll('[data-tog-task]').forEach(c => c.addEventListener('change', () => {
+          const item = data.tasks.find(x => x.id === c.dataset.togTask);
+          if (item) { item.done = c.checked; saveData(); render(); }
+        }));
+
+        // Quick Add Modals
+        const addInv = document.getElementById('addInvBtn');
+        if (addInv) addInv.addEventListener('click', () => openEntityModal('Add Investment / Policy', [
+          { id: 'name', label: 'Policy / Fund Name', required: true },
+          { id: 'freq', label: 'Frequency', type: 'select', options: ['Monthly', 'Quarterly', 'Half-Yearly', 'Yearly', 'One-Time'] },
+          { id: 'term', label: 'Term (e.g. 7Y Pay / 15Y Maturity)' },
+          { id: 'invested', label: 'Invested Amount (₹)', type: 'number' },
+          { id: 'current', label: 'Current Value (₹)', type: 'number' },
+          { id: 'nominee', label: 'Nominee' },
+          { id: 'status', label: 'Status', value: 'Active' },
+          { id: 'tax80', label: 'Eligible for 80C / 80D', type: 'checkbox' }
+        ], v => data.investments.push({ id: 'i' + Date.now(), ...v, invested: Number(v.invested || 0), current: Number(v.current || 0) })));
+
+        const addAsset = document.getElementById('addAssetBtn');
+        if (addAsset) addAsset.addEventListener('click', () => openEntityModal('Add Asset', [
+          { id: 'name', label: 'Asset Name', required: true },
+          { id: 'value', label: 'Value (₹)', type: 'number', required: true },
+          { id: 'ownerId', label: 'Owner', type: 'select', options: data.members.map(m => ({ v: m.id, t: m.name })) },
+          { id: 'nominee', label: 'Nominee' }
+        ], v => data.assets.push({ id: 'a' + Date.now(), ...v, value: Number(v.value || 0) })));
+
+        const addLoan = document.getElementById('addLoanBtn');
+        if (addLoan) addLoan.addEventListener('click', () => openEntityModal('Add Loan', [
+          { id: 'name', label: 'Loan Name', required: true },
+          { id: 'principal', label: 'Principal Left (₹)', type: 'number' },
+          { id: 'rate', label: 'Interest Rate (%)', type: 'number' },
+          { id: 'emi', label: 'Monthly EMI (₹)', type: 'number' },
+          { id: 'remainingMonths', label: 'Remaining Months', type: 'number' }
+        ], v => data.loans.push({ id: 'l' + Date.now(), name: v.name, principal: Number(v.principal || 0), rate: Number(v.rate || 0), emi: Number(v.emi || 0), remainingMonths: Number(v.remainingMonths || 0) })));
+
+        const addGoal = document.getElementById('addGoalBtn');
+        if (addGoal) addGoal.addEventListener('click', () => openEntityModal('Add Future Goal', [
+          { id: 'name', label: 'Goal Name', required: true },
+          { id: 'target', label: 'Target Budget (₹)', type: 'number', required: true },
+          { id: 'saved', label: 'Saved So Far (₹)', type: 'number' },
+          { id: 'monthly', label: 'Monthly Saving (₹)', type: 'number' },
+          { id: 'note', label: 'Notes' }
+        ], v => data.goals.push({ id: 'g' + Date.now(), name: v.name, target: Number(v.target || 0), saved: Number(v.saved || 0), monthly: Number(v.monthly || 0), note: v.note })));
+
+        const addVault = document.getElementById('addVaultBtn');
+        if (addVault) addVault.addEventListener('click', () => openEntityModal('Add Document (Masked)', [
+          { id: 'doc', label: 'Document Type', type: 'select', options: ['Aadhaar Card', 'PAN Card', 'Voter ID', 'Passport', 'Driving Licence', 'Ration Card', 'Property Deed', 'Vehicle RC', 'Health Card', 'Bank Account'] },
+          { id: 'number', label: 'Document Number / Ref', required: true },
+          { id: 'memberId', label: 'Member', type: 'select', options: data.members.map(m => ({ v: m.id, t: m.name })) },
+          { id: 'note', label: 'Storage Note' },
+          { id: 'link', label: 'Google Drive / DigiLocker Link (optional)' }
+        ], v => data.vault.push({ id: 'v' + Date.now(), ...v })));
+
+        const addLend = document.getElementById('addLendBtn');
+        if (addLend) addLend.addEventListener('click', () => openEntityModal('Add Lending / Borrowing', [
+          { id: 'person', label: 'Person Name', required: true },
+          { id: 'kind', label: 'Type', type: 'select', options: ['Lent', 'Borrowed'] },
+          { id: 'amount', label: 'Amount (₹)', type: 'number', required: true },
+          { id: 'due', label: 'Due Date' },
+          { id: 'note', label: 'Note' }
+        ], v => data.lending.push({ id: 'ld' + Date.now(), ...v, amount: Number(v.amount || 0) })));
+
+        const addContact = document.getElementById('addContactBtn');
+        if (addContact) addContact.addEventListener('click', () => openEntityModal('Add Emergency Contact', [
+          { id: 'name', label: 'Name', required: true },
+          { id: 'role', label: 'Role' },
+          { id: 'phone', label: 'Phone', required: true },
+          { id: 'email', label: 'Email ID (optional)', type: 'email' }
+        ], v => data.contacts.push({ id: 'ct' + Date.now(), ...v })));
+
+        const addRem = document.getElementById('addRemBtn');
+        if (addRem) addRem.addEventListener('click', () => openEntityModal('Add WhatsApp Reminder', [
+          { id: 'person', label: 'Person / Title', required: true },
+          { id: 'phone', label: 'WhatsApp Number (with 91)' },
+          { id: 'due', label: 'Due Date' },
+          { id: 'message', label: 'Message', required: true }
+        ], v => { if (!Array.isArray(data.reminders)) data.reminders = []; data.reminders.unshift({ id: 'rm' + Date.now(), ...v }); }));
+
+        const addMaint = document.getElementById('addMaintBtn');
+        if (addMaint) addMaint.addEventListener('click', () => openEntityModal('Add Appliance / Maintenance', [
+          { id: 'item', label: 'Item Name', required: true },
+          { id: 'warrantyExpiry', label: 'Warranty Expiry' },
+          { id: 'lastService', label: 'Last Service' },
+          { id: 'note', label: 'Note' }
+        ], v => data.maintenance.push({ id: 'm' + Date.now(), ...v })));
+
+        const addRenew = document.getElementById('addRenewBtn');
+        if (addRenew) addRenew.addEventListener('click', () => openEntityModal('Add Renewal', [
+          { id: 'title', label: 'Title', required: true },
+          { id: 'category', label: 'Category' },
+          { id: 'dueDate', label: 'Due Date' },
+          { id: 'status', label: 'Status', value: 'Upcoming' }
+        ], v => data.renewals.push({ id: 'r' + Date.now(), ...v })));
+
+        const addHealth = document.getElementById('addHealthBtn');
+        if (addHealth) addHealth.addEventListener('click', () => openEntityModal('Add Health Record', [
+          { id: 'item', label: 'Record / Medicine', required: true },
+          { id: 'type', label: 'Type', type: 'select', options: ['Checkup', 'Medicine', 'Vaccine'] },
+          { id: 'memberId', label: 'Member', type: 'select', options: data.members.map(m => ({ v: m.id, t: m.name })) },
+          { id: 'date', label: 'Date' },
+          { id: 'note', label: 'Note' }
+        ], v => data.health.push({ id: 'h' + Date.now(), ...v })));
+
+        const addSub = document.getElementById('addSubBtn');
+        if (addSub) addSub.addEventListener('click', () => openEntityModal('Add Subscription', [
+          { id: 'name', label: 'Service Name', required: true },
+          { id: 'cycle', label: 'Cycle', type: 'select', options: ['Monthly', 'Quarterly', 'Yearly'] },
+          { id: 'amount', label: 'Amount (₹)', type: 'number', required: true },
+          { id: 'nextDate', label: 'Next Date' }
+        ], v => data.subscriptions.push({ id: 's' + Date.now(), ...v, amount: Number(v.amount || 0) })));
+
+        const addTask = document.getElementById('addTaskBtn');
+        if (addTask) addTask.addEventListener('click', () => openEntityModal('Add Task / Note', [
+          { id: 'title', label: 'Title', required: true },
+          { id: 'type', label: 'Type', type: 'select', options: ['Urgent', 'Monthly', 'Checklist', 'Note'] },
+          { id: 'due', label: 'Due Date' }
+        ], v => data.tasks.unshift({ id: 'tk' + Date.now(), ...v, done: false })));
+
+        // Family Members & PINs
+        const addMem = document.getElementById('addMemberBtn');
+        if (addMem) addMem.addEventListener('click', () => openMemberModal(null));
+        document.querySelectorAll('[data-edit-member]').forEach(b => b.addEventListener('click', () => {
+          const m = data.members.find(x => x.id === b.dataset.editMember);
+          if (m) openMemberModal(m);
+        }));
+        document.querySelectorAll('[data-del-member]').forEach(b => b.addEventListener('click', () => {
+          const id = b.dataset.delMember;
+          snapshot(); data.members = data.members.filter(x => x.id !== id);
+          if (memberFilter === id) memberFilter = 'all';
+          saveData(); render(); showToast('Member removed', true);
+        }));
+        document.querySelectorAll('[data-set-pin]').forEach(b => b.addEventListener('click', () => {
+          const m = data.members.find(x => x.id === b.dataset.setPin);
+          if (!m) return;
+          openModal(`<h3 class="font-black text-base mb-3">Set PIN for ${safeEsc(m.name)}</h3>
+            <input id="newMemPin" type="password" inputmode="numeric" maxlength="6" placeholder="4-6 digit PIN" class="w-full rounded-xl border border-slate-300 dark:border-white/15 bg-transparent px-3 py-2 text-center font-black tracking-widest mb-3" />
+            <div class="flex justify-end gap-2"><button type="button" id="mCancel" class="px-3 py-2 rounded-xl bg-slate-200 dark:bg-navy-900 text-xs font-bold">Cancel</button><button type="button" id="mSavePin" class="px-3 py-2 rounded-xl bg-gold-500 text-navy-950 text-xs font-black">Save PIN</button></div>`);
+          document.getElementById('mCancel').onclick = closeModal;
+          document.getElementById('mSavePin').onclick = () => {
+            const val = document.getElementById('newMemPin').value.trim();
+            if (!/^\d{4,6}$/.test(val)) return showToast('Enter 4–6 digits only', false);
+            m.pin = val; if (m.isAdmin) data.pins.admin = val;
+            saveData(); closeModal(); render(); showToast('PIN updated!', false);
+          };
+        }));
+
+        // Settings
+        const chAdmin = document.getElementById('changeAdminPinBtn');
+        if (chAdmin) chAdmin.addEventListener('click', () => {
+          openModal(`<h3 class="font-black text-base mb-3">Change Admin PIN</h3>
+            <input id="newAdmPin" type="password" inputmode="numeric" maxlength="6" placeholder="New 4-6 digit Admin PIN" class="w-full rounded-xl border border-slate-300 dark:border-white/15 bg-transparent px-3 py-2 text-center font-black tracking-widest mb-3" />
+            <div class="flex justify-end gap-2"><button type="button" id="mCancel" class="px-3 py-2 rounded-xl bg-slate-200 dark:bg-navy-900 text-xs font-bold">Cancel</button><button type="button" id="mSaveAdm" class="px-3 py-2 rounded-xl bg-gold-500 text-navy-950 text-xs font-black">Save</button></div>`);
+          document.getElementById('mCancel').onclick = closeModal;
+          document.getElementById('mSaveAdm').onclick = () => {
+            const val = document.getElementById('newAdmPin').value.trim();
+            if (!/^\d{4,6}$/.test(val)) return showToast('Enter 4–6 digits only', false);
+            data.pins.admin = val;
+            const adm = data.members.find(x => x.isAdmin);
+            if (adm) adm.pin = val;
+            saveData(); closeModal(); render(); showToast('Admin PIN updated!', false);
+          };
+        });
+        const rstPins = document.getElementById('resetPinsBtn');
+        if (rstPins) rstPins.addEventListener('click', () => {
+          data.pins.admin = '1234'; data.pins.memberDefault = '0000';
+          data.members.forEach(m => { m.pin = m.isAdmin ? '1234' : '0000'; });
+          saveData(); render(); showToast('PINs reset to 1234 / 0000', false);
+        });
+        const alSel = document.getElementById('autoLockSel');
+        if (alSel) alSel.addEventListener('change', () => { data.autoLockMinutes = Number(alSel.value); saveData(); resetAutoLock(); showToast('Auto-lock updated', false); });
+
+        // Backups & Prints
+        const exJson = document.getElementById('exportJsonBtn');
+        if (exJson) exJson.addEventListener('click', () => {
+          data.lastBackup = new Date().toISOString().slice(0, 10); saveData();
+          const a = document.createElement('a');
+          a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }));
+          a.download = 'rr-life-backup.json'; a.click();
+          render(); showToast('JSON Backup downloaded', false);
+        });
+        const imJson = document.getElementById('importJsonInput');
+        if (imJson) imJson.addEventListener('change', e => {
+          const f = e.target.files[0]; if (!f) return;
+          const r = new FileReader();
+          r.onload = () => {
+            try { data = Object.assign(defaultData(), JSON.parse(r.result)); saveData(); render(); showToast('Backup restored!', false); }
+            catch (err) { showToast('Invalid JSON file', false); }
+          };
+          r.readAsText(f);
+        });
+        const exCsv = document.getElementById('exportFyCsvBtn');
+        if (exCsv) exCsv.addEventListener('click', () => {
+          const rows = [['Policy', 'Frequency', 'Term', 'Invested', 'Current', 'Tax80C_80D', 'Nominee']];
+          data.investments.forEach(i => rows.push([i.name, i.freq, i.term, i.invested, i.current, i.tax80 ? 'Yes' : 'No', i.nominee]));
+          const csv = rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+          const a = document.createElement('a');
+          a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
+          a.download = 'rr-life-fy-summary.csv'; a.click();
+          showToast('FY CSV exported', false);
+        });
+        const prBtn = document.getElementById('printSummaryBtn');
+        if (prBtn) prBtn.addEventListener('click', openPrintSummaryModal);
+      }
+
+      function openTxModal(tx) {
+        const isEdit = !!tx;
+        openModal(`<h3 class="font-black text-base mb-3">${isEdit ? 'Edit' : 'Add'} Income / Expense</h3>
+          <div class="space-y-2.5 text-xs">
+            <select id="txType" class="w-full rounded-xl border border-slate-300 dark:border-white/15 bg-white dark:bg-navy-900 px-3 py-2">
+              <option value="expense" ${isEdit && tx.type === 'expense' ? 'selected' : ''}>Expense</option>
+              <option value="income" ${isEdit && tx.type === 'income' ? 'selected' : ''}>Income</option>
+            </select>
+            <input id="txTitle" value="${safeEsc(isEdit ? tx.title : '')}" placeholder="Title" class="w-full rounded-xl border border-slate-300 dark:border-white/15 bg-transparent px-3 py-2" />
+            <input id="txCat" value="${safeEsc(isEdit ? tx.category : '')}" placeholder="Category" class="w-full rounded-xl border border-slate-300 dark:border-white/15 bg-transparent px-3 py-2" />
+            <input id="txAmt" type="number" value="${isEdit ? Number(tx.amount || 0) : ''}" placeholder="Amount (₹)" class="w-full rounded-xl border border-slate-300 dark:border-white/15 bg-transparent px-3 py-2" />
+            <select id="txMem" class="w-full rounded-xl border border-slate-300 dark:border-white/15 bg-white dark:bg-navy-900 px-3 py-2">
+              ${data.members.map(m => `<option value="${m.id}" ${(isEdit ? tx.memberId : memberFilter) === m.id ? 'selected' : ''}>${safeEsc(m.name)}</option>`).join('')}
+              <option value="shared" ${isEdit && tx.memberId === 'shared' ? 'selected' : ''}>Shared</option>
+            </select>
+            <div class="flex gap-4 pt-1">
+              <label class="flex items-center gap-1.5"><input id="txExtra" type="checkbox" ${isEdit && tx.extra ? 'checked' : ''} /> Extra</label>
+              <label class="flex items-center gap-1.5"><input id="txFixed" type="checkbox" ${isEdit && tx.fixed ? 'checked' : ''} /> Fixed Monthly</label>
+            </div>
+            <div class="flex justify-end gap-2 pt-2"><button type="button" id="mCancel" class="px-3 py-2 rounded-xl bg-slate-200 dark:bg-navy-900 font-bold">Cancel</button><button type="button" id="txSave" class="px-4 py-2 rounded-xl bg-gold-500 text-navy-950 font-black">Save</button></div>
+          </div>`);
+        document.getElementById('mCancel').onclick = closeModal;
+        document.getElementById('txSave').onclick = () => {
+          const title = document.getElementById('txTitle').value.trim();
+          const amount = Number(document.getElementById('txAmt').value || 0);
+          if (!title || amount <= 0) return showToast('Enter title and amount', false);
+          const payload = {
+            date: isEdit ? tx.date : new Date().toISOString().slice(0, 10),
+            type: document.getElementById('txType').value,
+            category: document.getElementById('txCat').value.trim() || 'General',
+            title, amount,
+            memberId: document.getElementById('txMem').value,
+            extra: document.getElementById('txExtra').checked,
+            fixed: document.getElementById('txFixed').checked
+          };
+          if (isEdit) Object.assign(tx, payload);
+          else data.transactions.unshift({ id: 't' + Date.now(), ...payload });
+          saveData(); closeModal(); render(); showToast(isEdit ? 'Entry updated' : 'Entry saved', false);
+        };
+      }
+
+      function openCardModal(c) {
+        const isEdit = !!c;
+        openModal(`<h3 class="font-black text-base mb-3">${isEdit ? 'Edit' : 'Add'} Credit Card</h3>
+          <div class="space-y-2.5 text-xs">
+            <input id="ccBank" value="${safeEsc(isEdit ? c.bank : '')}" placeholder="Card / Bank Name" class="w-full rounded-xl border border-slate-300 dark:border-white/15 bg-transparent px-3 py-2" />
+            <input id="ccLast4" maxlength="4" value="${safeEsc(isEdit ? c.last4 : '')}" placeholder="Last 4 digits only" class="w-full rounded-xl border border-slate-300 dark:border-white/15 bg-transparent px-3 py-2" />
+            <div class="grid grid-cols-2 gap-2">
+              <input id="ccLimit" type="number" value="${isEdit ? Number(c.limit || 0) : ''}" placeholder="Limit (₹)" class="w-full rounded-xl border border-slate-300 dark:border-white/15 bg-transparent px-3 py-2" />
+              <input id="ccUsed" type="number" value="${isEdit ? Number(c.used || 0) : ''}" placeholder="Used (₹)" class="w-full rounded-xl border border-slate-300 dark:border-white/15 bg-transparent px-3 py-2" />
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <input id="ccDue" type="number" min="1" max="31" value="${isEdit ? Number(c.dueDay || 15) : 15}" placeholder="Due Day" class="w-full rounded-xl border border-slate-300 dark:border-white/15 bg-transparent px-3 py-2" />
+              <input id="ccPts" type="number" value="${isEdit ? Number(c.rewardPoints || 0) : 0}" placeholder="Reward Points" class="w-full rounded-xl border border-slate-300 dark:border-white/15 bg-transparent px-3 py-2" />
+            </div>
+            <input id="ccExp" value="${safeEsc(isEdit ? (c.expiry || '') : '')}" placeholder="Points Expiry (YYYY-MM-DD)" class="w-full rounded-xl border border-slate-300 dark:border-white/15 bg-transparent px-3 py-2" />
+            <div class="flex justify-end gap-2 pt-2"><button type="button" id="mCancel" class="px-3 py-2 rounded-xl bg-slate-200 dark:bg-navy-900 font-bold">Cancel</button><button type="button" id="ccSave" class="px-4 py-2 rounded-xl bg-gold-500 text-navy-950 font-black">Save Card</button></div>
+          </div>`);
+        document.getElementById('mCancel').onclick = closeModal;
+        document.getElementById('ccSave').onclick = () => {
+          const bank = document.getElementById('ccBank').value.trim();
+          if (!bank) return showToast('Enter card name', false);
+          const payload = {
+            bank,
+            last4: document.getElementById('ccLast4').value.replace(/\D/g, '').slice(-4) || '0000',
+            limit: Number(document.getElementById('ccLimit').value || 0),
+            used: Number(document.getElementById('ccUsed').value || 0),
+            dueDay: Number(document.getElementById('ccDue').value || 15),
+            rewardPoints: Number(document.getElementById('ccPts').value || 0),
+            expiry: document.getElementById('ccExp').value.trim() || '-'
+          };
+          if (isEdit) Object.assign(c, payload);
+          else data.cards.push({ id: 'c' + Date.now(), ...payload });
+          saveData(); closeModal(); render(); showToast(isEdit ? 'Card updated' : 'Card added', false);
+        };
+      }
+
+      function openWalletModal(w) {
+        const isEdit = !!w;
+        openModal(`<h3 class="font-black text-base mb-3">${isEdit ? 'Edit' : 'Add'} Wallet / Bank</h3>
+          <div class="space-y-2.5 text-xs">
+            <input id="nwName" value="${safeEsc(isEdit ? w.name : '')}" placeholder="Account Name" class="w-full rounded-xl border border-slate-300 dark:border-white/15 bg-transparent px-3 py-2" />
+            <select id="nwType" class="w-full rounded-xl border border-slate-300 dark:border-white/15 bg-white dark:bg-navy-900 px-3 py-2">${['Bank Account', 'Cash in Hand', 'Wallet', 'FASTag', 'Amazon Pay'].map(tp => `<option ${isEdit && w.type === tp ? 'selected' : ''}>${tp}</option>`).join('')}</select>
+            <input id="nwBal" type="number" value="${isEdit ? Number(w.balance || 0) : ''}" placeholder="Balance (₹)" class="w-full rounded-xl border border-slate-300 dark:border-white/15 bg-transparent px-3 py-2" />
+            <select id="nwOwn" class="w-full rounded-xl border border-slate-300 dark:border-white/15 bg-white dark:bg-navy-900 px-3 py-2">${data.members.map(m => `<option value="${m.id}" ${isEdit && w.ownerId === m.id ? 'selected' : ''}>${safeEsc(m.name)}</option>`).join('')}<option value="shared" ${isEdit && w.ownerId === 'shared' ? 'selected' : ''}>Shared</option></select>
+            <input id="nwLow" type="number" value="${isEdit ? Number(w.lowAlert || 500) : 500}" placeholder="Low Alert (₹)" class="w-full rounded-xl border border-slate-300 dark:border-white/15 bg-transparent px-3 py-2" />
+            <input id="nwNom" value="${safeEsc(isEdit ? (w.nominee || '') : '')}" placeholder="Nominee" class="w-full rounded-xl border border-slate-300 dark:border-white/15 bg-transparent px-3 py-2" />
+            <div class="flex justify-end gap-2 pt-2"><button type="button" id="mCancel" class="px-3 py-2 rounded-xl bg-slate-200 dark:bg-navy-900 font-bold">Cancel</button><button type="button" id="nwSave" class="px-4 py-2 rounded-xl bg-gold-500 text-navy-950 font-black">Save</button></div>
+          </div>`);
+        document.getElementById('mCancel').onclick = closeModal;
+        document.getElementById('nwSave').onclick = () => {
+          const name = document.getElementById('nwName').value.trim();
+          if (!name) return showToast('Enter name', false);
+          const payload = {
+            name,
+            type: document.getElementById('nwType').value,
+            balance: Number(document.getElementById('nwBal').value || 0),
+            ownerId: document.getElementById('nwOwn').value,
+            lowAlert: Number(document.getElementById('nwLow').value || 0),
+            nominee: document.getElementById('nwNom').value.trim() || '-'
+          };
+          if (isEdit) Object.assign(w, payload);
+          else data.wallets.push({ id: 'w' + Date.now(), ...payload });
+          saveData(); closeModal(); render(); showToast(isEdit ? 'Wallet updated' : 'Wallet added', false);
+        };
+      }
+
+      function openMemberModal(m) {
+        const isEdit = !!m;
+        openModal(`<h3 class="font-black text-base mb-3">${isEdit ? 'Edit' : 'Add'} Family Member</h3>
+          <div class="space-y-2.5 text-xs">
+            <input id="fmName" value="${safeEsc(isEdit ? m.name : '')}" placeholder="Member Name" class="w-full rounded-xl border border-slate-300 dark:border-white/15 bg-transparent px-3 py-2" />
+            <input id="fmRel" value="${safeEsc(isEdit ? m.relation : '')}" placeholder="Relation" class="w-full rounded-xl border border-slate-300 dark:border-white/15 bg-transparent px-3 py-2" />
+            ${!isEdit ? `<input id="fmPin" type="password" inputmode="numeric" maxlength="6" placeholder="Initial PIN (default: 0000)" class="w-full rounded-xl border border-slate-300 dark:border-white/15 bg-transparent px-3 py-2" />` : ''}
+            <div class="flex justify-end gap-2 pt-2"><button type="button" id="mCancel" class="px-3 py-2 rounded-xl bg-slate-200 dark:bg-navy-900 font-bold">Cancel</button><button type="button" id="fmSave" class="px-4 py-2 rounded-xl bg-gold-500 text-navy-950 font-black">Save</button></div>
+          </div>`);
+        document.getElementById('mCancel').onclick = closeModal;
+        document.getElementById('fmSave').onclick = () => {
+          const name = document.getElementById('fmName').value.trim();
+          const relation = document.getElementById('fmRel').value.trim() || 'Member';
+          if (!name) return showToast('Enter name', false);
+          if (isEdit) { m.name = name; m.relation = relation; }
+          else {
+            const pin = document.getElementById('fmPin').value.trim() || '0000';
+            if (!/^\d{4,6}$/.test(pin)) return showToast('PIN must be 4–6 digits', false);
+            data.members.push({ id: 'm' + Date.now(), name, relation, pin, isAdmin: false });
+          }
+          saveData(); closeModal(); render(); showToast(isEdit ? 'Member updated' : 'Member added', false);
+        };
+      }
+
+      function openEntityModal(title, fields, onSave) {
+        const html = fields.map(f => {
+          if (f.type === 'select') {
+            const opts = f.options.map(o => typeof o === 'string' ? `<option value="${safeEsc(o)}">${safeEsc(o)}</option>` : `<option value="${safeEsc(o.v)}">${safeEsc(o.t)}</option>`).join('');
+            return `<div><label class="block text-[11px] font-bold mb-0.5">${safeEsc(f.label)}</label><select id="qe_${f.id}" class="w-full rounded-xl border border-slate-300 dark:border-white/15 bg-white dark:bg-navy-900 px-3 py-2">${opts}</select></div>`;
+          }
+          if (f.type === 'checkbox') {
+            return `<label class="flex items-center gap-2 pt-1"><input id="qe_${f.id}" type="checkbox" /> <span>${safeEsc(f.label)}</span></label>`;
+          }
+          return `<div><label class="block text-[11px] font-bold mb-0.5">${safeEsc(f.label)}</label><input id="qe_${f.id}" type="${f.type || 'text'}" value="${safeEsc(f.value || '')}" class="w-full rounded-xl border border-slate-300 dark:border-white/15 bg-transparent px-3 py-2" /></div>`;
+        }).join('');
+        openModal(`<h3 class="font-black text-base mb-3">${safeEsc(title)}</h3><div class="space-y-2.5 text-xs">${html}<div class="flex justify-end gap-2 pt-2"><button type="button" id="mCancel" class="px-3 py-2 rounded-xl bg-slate-200 dark:bg-navy-900 font-bold">Cancel</button><button type="button" id="qeSave" class="px-4 py-2 rounded-xl bg-gold-500 text-navy-950 font-black">Save</button></div></div>`);
+        document.getElementById('mCancel').onclick = closeModal;
+        document.getElementById('qeSave').onclick = () => {
+          const vals = {};
+          for (const f of fields) {
+            const el = document.getElementById('qe_' + f.id);
+            vals[f.id] = f.type === 'checkbox' ? el.checked : el.value.trim();
+            if (f.required && !vals[f.id]) return showToast(`Enter ${f.label}`, false);
+          }
+          onSave(vals); saveData(); closeModal(); render(); showToast('Saved!', false);
+        };
+      }
+
+      // Login
+      function attemptLogin() {
+        const pin = document.getElementById('loginPinInput').value.trim();
+        const err = document.getElementById('loginError');
+        if (loginRole === 'admin') {
+          if (pin === data.pins.admin || pin === '1234') session = { role: 'admin', memberId: 'self' };
+          else {
+            err.textContent = 'Invalid Admin PIN (default: 1234)';
+            err.className = 'text-xs text-rose-300 mt-2';
+            err.classList.remove('hidden');
+            return;
+          }
+        } else {
+          const mid = document.getElementById('loginMemberSelect').value;
+          const m = data.members.find(x => x.id === mid);
+          if (m && (pin === m.pin || pin === data.pins.memberDefault || pin === '0000')) session = { role: 'member', memberId: mid };
+          else {
+            err.textContent = 'Invalid Member PIN (default: 0000)';
+            err.className = 'text-xs text-rose-300 mt-2';
+            err.classList.remove('hidden');
+            return;
+          }
+        }
+        try { sessionStorage.setItem(SESSION_KEY, JSON.stringify(session)); } catch (e) {}
+        enterApp();
+      }
+
+      document.getElementById('roleAdminBtn').addEventListener('click', () => {
+        loginRole = 'admin';
+        document.getElementById('loginMemberWrap').classList.add('hidden');
+        document.getElementById('roleAdminBtn').className = 'py-2.5 rounded-xl font-bold text-sm border border-gold-400 bg-gold-500 text-navy-950 transition';
+        document.getElementById('roleMemberBtn').className = 'py-2.5 rounded-xl font-bold text-sm border border-white/20 bg-white/5 text-white hover:bg-white/15 transition';
+      });
+      document.getElementById('roleMemberBtn').addEventListener('click', () => {
+        loginRole = 'member';
+        document.getElementById('loginMemberWrap').classList.remove('hidden');
+        document.getElementById('roleMemberBtn').className = 'py-2.5 rounded-xl font-bold text-sm border border-gold-400 bg-gold-500 text-navy-950 transition';
+        document.getElementById('roleAdminBtn').className = 'py-2.5 rounded-xl font-bold text-sm border border-white/20 bg-white/5 text-white hover:bg-white/15 transition';
+      });
+      document.getElementById('loginSubmitBtn').addEventListener('click', attemptLogin);
+      document.getElementById('loginPinInput').addEventListener('keydown', e => { if (e.key === 'Enter') attemptLogin(); });
+      document.getElementById('loginResetPinsBtn').addEventListener('click', () => {
+        data.pins.admin = '1234'; data.pins.memberDefault = '0000';
+        data.members.forEach(m => { m.pin = m.isAdmin ? '1234' : '0000'; });
+        saveData();
+        const err = document.getElementById('loginError');
+        err.textContent = 'PINs reset! Admin: 1234 | Member: 0000';
+        err.className = 'text-xs text-emerald-300 mt-2';
+        err.classList.remove('hidden');
+      });
+
+      // Global Shell Controls
+      document.getElementById('menuToggleBtn').addEventListener('click', () => {
+        document.getElementById('sidebar').classList.toggle('-translate-x-full');
+        document.getElementById('sidebarBackdrop').classList.toggle('hidden');
+      });
+      document.getElementById('bottomMenuBtn').addEventListener('click', () => {
+        document.getElementById('sidebar').classList.toggle('-translate-x-full');
+        document.getElementById('sidebarBackdrop').classList.toggle('hidden');
+      });
+      document.getElementById('sidebarBackdrop').addEventListener('click', () => {
+        document.getElementById('sidebar').classList.add('-translate-x-full');
+        document.getElementById('sidebarBackdrop').classList.add('hidden');
+      });
+      document.querySelectorAll('nav [data-nav]').forEach(b => b.addEventListener('click', () => {
+        activeTab = b.dataset.nav; buildSidebar(); render();
+      }));
+      document.getElementById('fabAddBtn').addEventListener('click', () => openTxModal(null));
+      document.getElementById('privacyToggleBtn').addEventListener('click', () => { data.privacy = !data.privacy; saveData(); render(); });
+      document.getElementById('langToggleBtn').addEventListener('click', () => {
+        data.lang = data.lang === 'en' ? 'bn' : 'en';
+        document.getElementById('langToggleBtn').textContent = data.lang === 'en' ? 'বাংলা' : 'EN';
+        saveData(); buildSidebar(); render();
+      });
+      document.getElementById('themeToggleBtn').addEventListener('click', () => {
+        try { localStorage.setItem(THEME_KEY, document.documentElement.classList.contains('dark') ? 'light' : 'dark'); } catch (e) {}
+        applyTheme();
+      });
+      document.getElementById('logoutBtn').addEventListener('click', logout);
+      document.getElementById('toastUndoBtn').addEventListener('click', () => {
+        if (!undoSnapshot) return;
+        try { data = JSON.parse(undoSnapshot); } catch (e) {}
+        undoSnapshot = null; saveData(); render(); showToast('Action undone', false);
+      });
+      document.getElementById('quickSearchBtn').addEventListener('click', () => {
+        openModal(`<h3 class="font-black text-base mb-2">Quick Jump</h3>
+          <div class="grid grid-cols-2 gap-2">${NAV_ITEMS.map(i => `<button type="button" data-qs="${i.id}" class="p-2.5 rounded-xl bg-slate-100 dark:bg-navy-900 text-left text-xs font-bold hover:bg-gold-500 hover:text-navy-950 transition">${i.icon} ${safeEsc(t(i.id))}</button>`).join('')}</div>`);
+        document.querySelectorAll('[data-qs]').forEach(b => b.addEventListener('click', () => { activeTab = b.dataset.qs; closeModal(); buildSidebar(); render(); }));
+      });
+
+      applyTheme();
+      if (session) enterApp();
+      else showLoginScreen();
+    })();
+  </script>
+</body>
+</html>
